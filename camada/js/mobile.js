@@ -19,6 +19,10 @@
   const standalone = () => { try{ return window.navigator.standalone === true || window.matchMedia("(display-mode: standalone)").matches; }catch(e){ return false; } };
   const ios = () => /iPhone|iPad|iPod/.test(navigator.userAgent);
 
+  // 0. Sem zoom: o jogo é uma app, não uma página (o Safari ignora parte disto, mas ajuda no atalho do ecrã principal)
+  try{ const mv = document.querySelector('meta[name="viewport"]'); if(mv) mv.setAttribute("content", "width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"); }catch(e){}
+  document.addEventListener("gesturestart", e => e.preventDefault());
+  document.addEventListener("dblclick", e => e.preventDefault(), { passive:false });
   // 1. armazenamento persistente
   try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(()=>{}); }catch(e){}
 
@@ -264,7 +268,10 @@
     const unidades = [];
     secs.forEach(sc => {
       if(sc.h > disp && sc.els.length > 1){
-        sc.els.forEach((e, k) => unidades.push({ els: [e], h: e.offsetHeight + 6, titulo: k === 0 ? e : null, cont: k > 0 }));
+        // o título vai sempre junto do primeiro bloco (nunca fica sozinho no fim de uma página)
+        const e0 = sc.els[0], e1 = sc.els[1], comTitulo = ehTitulo(e0);
+        if(comTitulo) unidades.push({ els: [e0, e1], h: (e1.offsetTop + e1.offsetHeight) - e0.offsetTop + 6, titulo: e0, cont: false });
+        sc.els.slice(comTitulo ? 2 : 0).forEach((e, k) => unidades.push({ els: [e], h: e.offsetHeight + 6, titulo: null, cont: comTitulo || k > 0 }));
       } else unidades.push(sc);
     });
     secs.length = 0; unidades.forEach(u => secs.push(u));
@@ -292,9 +299,22 @@
       host.scrollTop = 0;
     };
     pages.forEach((pg, k) => {
-      const b = document.createElement("button"); b.type = "button"; b.textContent = pg.label;
+      const b = document.createElement("button"); b.type = "button"; b.textContent = document.documentElement.classList.contains("hm-lite") ? String(k + 1) : pg.label;
+      b.title = pg.label;
       b.addEventListener("click", () => mostrar(k)); bar.appendChild(b);
     });
+    // deslizar o dedo para o lado muda de página
+    if(!host._hmSw){
+      host._hmSw = true; let x0 = null, y0 = 0;
+      host.addEventListener("touchstart", e => { const t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; }, { passive:true });
+      host.addEventListener("touchend", e => {
+        if(x0 == null) return; const t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0; x0 = null;
+        if(Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.6) return;
+        const btns = host._hmBar ? host._hmBar.querySelectorAll("button") : []; const cur = curAuto.get(host) || 0;
+        const alvo = btns[cur + (dx < 0 ? 1 : -1)]; if(alvo) alvo.click();
+      }, { passive:true });
+    }
+    host._hmBar = bar;
     mostrar(idx);
   }
   let _autoT = 0;
@@ -306,9 +326,14 @@
     // ignorar alterações causadas pela própria paginação (classes) — só interessam filhos novos
     if(m.some(x => x.type === "childList")) agendarAuto();
   });
+  let _vistaAuto = "";
   function ligarAuto(){
-    AUTO.forEach(sel => document.querySelectorAll(sel).forEach(h => { if(!h._hmObs){ h._hmObs = true; obsAuto.observe(h, { childList: true, subtree: true }); } }));
-    agendarAuto();
+    let novo = false;
+    AUTO.forEach(sel => document.querySelectorAll(sel).forEach(h => { if(!h._hmObs){ h._hmObs = true; novo = true; obsAuto.observe(h, { childList: true, subtree: true }); } }));
+    // só repagina quando há ecrãs novos ou quando muda a vista visível (antes repaginava sem parar, a cada alteração de classe)
+    const v = document.querySelector(".hm-main > .hub-view:not(.hidden)");
+    const id = v ? v.id + "|" + Array.from(v.querySelectorAll(".subtab-pane.active, .subtab-pane:not(.hidden)")).map(x => x.dataset.pane).join(",") : "";
+    if(novo || id !== _vistaAuto){ _vistaAuto = id; agendarAuto(); }
   }
   ligarAuto();
   document.addEventListener("DOMContentLoaded", ligarAuto);
@@ -414,9 +439,9 @@
     const sist = qa('#viewTaticas .subtab-pane[data-pane="sistema"] .tactic-btn').filter(b => /^\d-\d/.test(b.textContent.trim())).slice(0, 3);
     const rot = { defensivo:"Defensiva", equilibrado:"Equilibrada", ofensivo:"Ofensiva" }[atual.mentalidade] || "—";
     const info = '<div class="hm-p-atual">Agora: <b>' + rot + '</b> · pressão ' + (atual.pressao || "—") + ' · defesa ' + (atual.defesa || "—") + '</div>';
-    box.innerHTML = '<div class="hm-p-cards">' + PRESETS.map(p => '<button type="button" class="hm-p-card' + (igual(p) ? ' on' : '') + '" data-p="' + p.id + '"><i>' + p.ico + '</i><b>' + p.nome + '</b><span>' + p.txt + '</span></button>').join("") + '</div>'
-      + '<div class="hm-p-row">' + info + '<div class="hm-p-sis">' + sist.map((b, i) => '<button type="button" class="' + (b.classList.contains("active") ? 'on' : '') + '" data-s="' + i + '">' + esc((/^\d(?:-\d){1,2}/.exec(b.textContent.trim()) || ["?"])[0]) + '</button>').join("") + '</div>'
-      + '<button type="button" class="hm-p-fino">Ajustes finos ›</button></div>';
+    box.innerHTML = '<div class="hm-p-blk"><div class="hm-p-lab">Sistema</div><div class="hm-p-sis">' + sist.map((b, i) => '<button type="button" class="' + (b.classList.contains("active") ? 'on' : '') + '" data-s="' + i + '" title="' + esc((b.textContent.replace(/^\s*\d(?:-\d){1,2}\s*\d*/, "").trim())) + '">' + esc((/^\d(?:-\d){1,2}/.exec(b.textContent.trim()) || ["?"])[0]) + '</button>').join("") + '</div></div>'
+      + '<div class="hm-p-blk"><div class="hm-p-lab">Mentalidade</div><div class="hm-p-cards">' + PRESETS.map(p => '<button type="button" class="hm-p-card' + (igual(p) ? ' on' : '') + '" data-p="' + p.id + '" title="' + esc(p.txt) + '"><i>' + p.ico + '</i><b>' + p.nome + '</b></button>').join("") + '</div></div>'
+      + '<div class="hm-p-row">' + info + '<button type="button" class="hm-p-fino">Ajustes finos ›</button></div>';
     qa(".hm-p-card", box).forEach(b => b.addEventListener("click", () => aplicarPreset(PRESETS.find(p => p.id === b.dataset.p))));
     qa(".hm-p-sis button", box).forEach(b => b.addEventListener("click", () => { const o = sist[+b.dataset.s]; if(o) o.click(); setTimeout(renderPresets, 60); }));
     q(".hm-p-fino", box).addEventListener("click", () => { tatModo = "fino"; aplicarModoTat(); sync(); });
@@ -520,4 +545,30 @@
   ligarEstrutura();
   document.addEventListener("DOMContentLoaded", ligarEstrutura);
   new MutationObserver(() => { if(!$("hmRail")) ligarEstrutura(); }).observe(document.documentElement, { childList:true, subtree:true });
+  // 9. Dieta de texto (Modo simples): ninguém quer ler parágrafos no telemóvel. Textos explicativos longos ficam
+  //    em 2 linhas; toca-se neles para abrir. Não mexe em tabelas, botões, e-mails nem janelas de decisão.
+  const LONGO = 80;
+  const EXCLUI = "table,button,a,label,select,option,input,textarea,.modal-overlay,.overlay,#viewNoticias .email-reading,#viewNoticias .email-reading *,.hm-p-card,.hm-h-row,.tp-row,.ps-opt";
+  function dieta(){
+    if(!document.documentElement.classList.contains("hm-lite")) return;
+    const v = q(".hm-main > .hub-view:not(.hidden)"); if(!v) return;
+    if(v.id === "viewJogo") return;   // no jogo ao vivo o relato lê-se inteiro
+    let novo = false;
+    v.querySelectorAll("p,div,li,small,span,td").forEach(e => {
+      if(e.classList.contains("hm-long") || e.querySelector("div,p,ul,ol,table,button,select,input,section,h1,h2,h3,h4,li,form")) return;
+      const t = e.textContent || ""; if(t.trim().length < LONGO) return;
+      if(e.tagName === "TD" || e.closest(EXCLUI)) return;
+      e.classList.add("hm-long"); novo = true;
+    });
+    if(novo) agendarAuto();   // as alturas mudaram: refazer as páginas
+  }
+  let _dietaT = 0;
+  const agendarDieta = () => { clearTimeout(_dietaT); _dietaT = setTimeout(dieta, 150); };
+  document.addEventListener("click", e => {
+    const l = e.target.closest && e.target.closest(".hm-long"); if(!l) return;
+    if(e.target.closest("button,a,select,input")) return;
+    l.classList.toggle("hm-open");
+  });
+  new MutationObserver(agendarDieta).observe(document.documentElement, { childList:true, subtree:true, attributes:true, attributeFilter:["class"] });
+  agendarDieta();
 })();

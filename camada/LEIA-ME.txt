@@ -1,0 +1,25 @@
+
+Menos texto (0.3.2)
+-------------------
+No Modo simples, os textos de ajuda ficam reduzidos a 1 linha (toque para ler tudo).
+O menu do Estágio mostra só nome, preço e um efeito; as recomendações das Finanças
+mostram só o título. O Modo completo mantém tudo como no jogo.
+Corrigido: a paginação recalculava-se sem parar (gastava bateria).
+
+Direção e Finanças mais simples (0.3.3)
+---------------------------------------
+No Modo simples a Direção mostra confiança, presidente e objetivos (3 páginas); sem "Disciplina e arbitragem".
+As Finanças mostram 5 números, o estado e 3 valores com os botões de ação (2 páginas); sem gráficos nem tabelas.
+Tudo continua no Modo completo. Corrigido: o título de uma secção já não fica sozinho no fim de uma página.
+
+Jogo ao vivo mais limpo (0.3.4)
+-------------------------------
+No Modo simples: Táticas só com Sistema, Mentalidade e Pressão (Defesa e Transição ficam no Modo completo), sem frases
+explicativas; Jogadores mostra só a minha equipa em pista, numa linha por jogador (o banco e as substituições estão em
+Táticas); Estatísticas com os 5 indicadores principais; o "Último relato" some nos separadores Jogo e Relato, onde se repete.
+O relato do jogo já não é cortado.
+
+Escolha do sistema à vista (0.3.5)
+----------------------------------
+Equipa › Táticas (Modo simples): três botões grandes 3-1 · 2-2 · 1-2-1 por cima da mentalidade
+(Defensivo / Equilibrado / Ofensivo), sem frases. Os mesmos três botões continuam no 5 inicial e no jogo ao vivo.

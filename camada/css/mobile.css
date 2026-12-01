@@ -490,9 +490,9 @@ html.hm-lite .hm-h-go{flex:none;height:58px;font-weight:800;font-size:21px;line-
 /* ---- Táticas em 3 botões ---- */
 html.hm-lite #viewTaticas.hm-tat-presets > .panel{display:none!important}
 html.hm-lite #viewTaticas.hm-tat-presets #hmPresets{display:flex;flex-direction:column;gap:10px;flex:1 1 auto;min-height:0;justify-content:center}
-.hm-p-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;flex:1 1 auto;min-height:0;max-height:200px}
-.hm-p-card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px;text-align:center;font-family:inherit;color:var(--text,#fff);background:rgba(255,255,255,.06);border:2px solid var(--glass-border,rgba(255,255,255,.12));border-radius:16px;cursor:pointer;touch-action:manipulation}
-.hm-p-card i{font-style:normal;font-size:30px;line-height:1}
+.hm-p-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;flex:none}
+.hm-p-card{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:8px;padding:10px 8px;min-height:62px;text-align:center;font-family:inherit;color:var(--text,#fff);background:rgba(255,255,255,.06);border:2px solid var(--glass-border,rgba(255,255,255,.12));border-radius:16px;cursor:pointer;touch-action:manipulation}
+.hm-p-card i{font-style:normal;font-size:26px;line-height:1}
 .hm-p-card b{font-size:18px}
 .hm-p-card span{font-size:13.5px;line-height:1.25;color:var(--text-muted,#9aa6b8)}
 .hm-p-card.on{border-color:var(--accent-strong,#2ed39b);background:rgba(46,211,155,.14)}
@@ -533,3 +533,107 @@ html.is-mobile #viewCompeticoes .competition-view-toolbar select{height:auto!imp
   html.hm-lite #hmData{display:none}
   html.hm-lite #hmSeg > button{padding:6px 3px;font-size:13px}
 }
+
+/* ---- Prender a página ao ecrã (como numa app): sem deslizar, sem inflar letras, sem zoom por toque ---- */
+html.is-mobile{-webkit-text-size-adjust:100%;text-size-adjust:100%;overscroll-behavior:none;touch-action:pan-x pan-y}
+html.is-mobile body{position:fixed;top:0;left:0;right:0;bottom:0;width:100%;overflow:hidden;overscroll-behavior:none}
+
+/* ---- Modo simples: tira de páginas só com números; abas numa linha que desliza ---- */
+html.hm-lite .hm-pg.hm-auto{justify-content:center;gap:6px}
+html.hm-lite .hm-pg.hm-auto button{flex:0 0 auto;min-width:40px;padding:3px 10px;font-size:14px}
+html.hm-lite.is-mobile .subtabs-bar{flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+html.hm-lite.is-mobile .subtabs-bar::-webkit-scrollbar{display:none}
+html.hm-lite.is-mobile .subtabs-bar > *{flex:0 0 auto}
+
+/* ---- Dieta de texto (Modo simples) ---- */
+html.hm-lite .hm-long:not(.hm-open){display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:1;line-clamp:1;overflow:hidden;cursor:pointer}
+html.hm-lite .hm-long.hm-open{cursor:pointer}
+html.hm-lite .ps-sub,html.hm-lite .footer-note,html.hm-lite .tp-legend{display:none!important}
+html.hm-lite .ps-opt li:nth-child(n+3){display:none}
+
+/* ---- Dieta de texto, 2.ª passagem: só o essencial (Modo simples) ---- */
+html.hm-lite .ps-hint,
+html.hm-lite .graf-dica,
+html.hm-lite .finance-tip span,
+html.hm-lite .ps-nostage-btn .ps-meta,
+html.hm-lite .ps-nostage-btn ul{display:none!important}
+html.hm-lite .ps-opt .ps-meta{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.hm-lite .ps-opt ul li:nth-child(n+2){display:none}
+html.hm-lite .ps-opt{padding:8px 10px;min-height:0}
+html.hm-lite .ps-opt h4{font-size:15px;margin:0 0 2px;line-height:1.15}
+html.hm-lite .finance-tip{padding:6px 10px}
+html.hm-lite .finance-tip b{display:block;font-size:14px;line-height:1.25}
+
+/* ---- Simplificar Direção e Finanças (Modo simples, 0.3.3) ---- */
+/* Direção: sem "Saúde financeira" (está nas Finanças), sem orçamento anual nem histórico de avaliações */
+html.hm-lite #viewDirecao .subtabs-bar [data-subtab="disciplina"]{display:none!important}
+html.hm-lite #viewDirecao .subtab-pane[data-pane="direcao"] > :nth-child(-n+2),
+html.hm-lite #viewDirecao .subtab-pane[data-pane="direcao"] > :nth-last-child(-n+4){display:none!important}
+html.hm-lite #viewDirecao .fixture-row .helptext.hm-long{display:none!important}
+/* Finanças: 5 números a caber, sem gráficos nem tabelas de composição, só os números essenciais */
+html.hm-lite #financeSummary .stat-row-5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+html.hm-lite #financeSummary .stat-mini{padding:6px 8px;min-width:0}
+html.hm-lite #financeSummary .stat-mini .eyebrow{font-size:12.5px;letter-spacing:0;line-height:1.15}
+html.hm-lite #financeSummary .stat-mini-money{font-size:17px;white-space:nowrap}
+html.hm-lite #viewFinancas .subtab-pane[data-pane="resumo"] > .eyebrow,
+html.hm-lite #financeCharts,
+html.hm-lite #financeProjection .finance-dashboard-grid,
+html.hm-lite #financeProjection > .helptext,
+html.hm-lite #financeProjection .pm-postmatch-grid > :nth-child(n+6),
+html.hm-lite #financeProjection .pm-postmatch-grid > :nth-child(3),
+html.hm-lite #financeProjection .pm-postmatch-grid > :nth-child(4){display:none!important}
+/* o corte a 1 linha não deixa a 2.ª linha espreitar pelo preenchimento de baixo */
+html.hm-lite .hm-long:not(.hm-open){padding-bottom:0!important}
+html.hm-lite .hm-long.hm-off,html.hm-lite .hm-long:not(.hm-open).hm-off{display:none!important}
+/* Finanças (Modo simples): números e botões compactos para caberem numa página */
+html.hm-lite #financeProjection .pm-postmatch-grid{gap:6px;margin-bottom:6px}
+html.hm-lite #financeProjection .pm-postmatch-grid > div{padding:5px 8px;font-size:13px;line-height:1.2}
+html.hm-lite #financeProjection .pm-postmatch-grid > div b{font-size:13px}
+html.hm-lite #financeActions{margin-top:6px!important;gap:6px!important}
+html.hm-lite #financeActions .btn{padding:7px 12px;font-size:14px;min-height:0}
+
+/* ---- Jogo ao vivo (Modo simples, 0.3.4): menos texto, linhas curtas ---- */
+/* Táticas: só Sistema, Mentalidade e Pressão (Defesa e Transição ficam no Modo completo), rótulo por cima dos botões */
+html.hm-lite .lt-hint{display:none!important}
+html.hm-lite #viewJogo .lt-grid{grid-template-columns:minmax(0,216px) minmax(0,1fr)!important;gap:8px!important}
+html.hm-lite #viewJogo .lt-actions{display:flex;flex-direction:column;gap:5px;margin-top:4px}
+html.hm-lite #viewJogo .lt-actions .btn{padding:6px 8px!important;min-height:0!important;font-size:13px!important;line-height:1.15}
+html.hm-lite #viewJogo .lt-opts .lt-group:nth-of-type(n+4){display:none!important}
+html.hm-lite #viewJogo .lt-opts .lt-group{grid-template-columns:minmax(0,1fr)!important;margin:0 0 4px;padding:2px 0;border:0}
+html.hm-lite #viewJogo .lt-label{font-size:12.5px;letter-spacing:.04em;margin:0 0 2px;white-space:nowrap}
+html.hm-lite #viewJogo .lt-opts .tactic-btn,html.hm-lite body.modern-theme #viewJogo .lt-group .tactic-btn{padding:6px 1px!important;min-height:34px;font-size:13px!important;line-height:1.1;white-space:nowrap;letter-spacing:-.01em}
+html.hm-lite #viewJogo .lt-head small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Jogadores: só a minha equipa em pista, uma linha por jogador (o banco e as substituições estão em Táticas) */
+html.hm-lite #pistaBancoPanel{grid-template-columns:minmax(0,1fr)!important}
+html.hm-lite #pistaBancoPanel > div:nth-child(2),
+html.hm-lite #pistaListMine + .eyebrow,
+html.hm-lite #bancoListMine{display:none!important}
+html.hm-lite #viewJogo .live-player-row{display:grid;grid-template-columns:68px minmax(0,1fr) 26px 52px 44px;align-items:center;gap:6px;padding:3px 6px;min-height:0}
+html.hm-lite #viewJogo .live-player-row .live-player-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+html.hm-lite #viewJogo .live-player-row .pos-badge{grid-column:1;font-size:12.5px;white-space:nowrap}
+html.hm-lite #viewJogo .live-player-row .live-cards{grid-column:3}
+html.hm-lite #viewJogo .live-player-row .fit-label{grid-column:4;text-align:right}
+html.hm-lite #viewJogo .live-player-row .live-rating{grid-column:5;text-align:right}
+html.hm-lite #viewJogo .live-player-row .ovr-mini,
+html.hm-lite #viewJogo .live-player-row .live-marks{display:none}
+html.hm-lite #viewJogo .live-player-row .fit-label,
+html.hm-lite #viewJogo .live-player-row .live-rating{font-size:13px;white-space:nowrap}
+/* Estatísticas: só o essencial (remates, enquadrados, golos, faltas, cartões) */
+html.hm-lite #matchTeamStats .classic-match-stats tbody tr:nth-child(3),
+html.hm-lite #matchTeamStats .classic-match-stats tbody tr:nth-child(4),
+html.hm-lite #matchTeamStats .classic-match-stats tbody tr:nth-child(6),
+html.hm-lite #matchTeamStats .classic-match-stats tbody tr:nth-child(9),
+html.hm-lite #matchTeamStats .classic-match-stats tbody tr:nth-child(10){display:none}
+html.hm-lite #matchTeamStats .classic-match-stats th{font-size:12.5px;letter-spacing:0;white-space:nowrap;padding:5px 8px}
+html.hm-lite #matchTeamStats .classic-match-stats td{padding:5px 8px;white-space:nowrap}
+/* "Último relato" repete o que já se vê nos separadores Jogo e Relato */
+html.hm-lite .match-desk:has(.match-tabs .match-tab-btn:first-child.active) .last-commentary,
+html.hm-lite .match-desk:has(.match-tabs .match-tab-btn:last-child.active) .last-commentary{display:none!important}
+
+/* Escolha do sistema (3-1 · 2-2 · 1-2-1) bem à vista, por cima da mentalidade */
+.hm-p-blk{display:flex;flex-direction:column;gap:4px;flex:none}
+.hm-p-lab{font-size:12.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted,#9aa6b8)}
+.hm-p-sis{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px!important}
+.hm-p-sis button{min-height:56px;font-size:24px!important;font-weight:800;border-radius:14px!important;border-width:2px!important}
+.hm-p-sis button.on{background:rgba(46,211,155,.14)!important;border-color:var(--accent-strong,#2ed39b)!important}
+html.hm-lite #viewTaticas.hm-tat-presets #hmPresets{gap:8px}
