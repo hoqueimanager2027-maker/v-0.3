@@ -1,0 +1,248 @@
+
+Menos texto (0.3.2)
+-------------------
+No Modo simples, os textos de ajuda ficam reduzidos a 1 linha (toque para ler tudo).
+O menu do Estágio mostra só nome, preço e um efeito; as recomendações das Finanças
+mostram só o título. O Modo completo mantém tudo como no jogo.
+Corrigido: a paginação recalculava-se sem parar (gastava bateria).
+
+Direção e Finanças mais simples (0.3.3)
+---------------------------------------
+No Modo simples a Direção mostra confiança, presidente e objetivos (3 páginas); sem "Disciplina e arbitragem".
+As Finanças mostram 5 números, o estado e 3 valores com os botões de ação (2 páginas); sem gráficos nem tabelas.
+Tudo continua no Modo completo. Corrigido: o título de uma secção já não fica sozinho no fim de uma página.
+
+Jogo ao vivo mais limpo (0.3.4)
+-------------------------------
+No Modo simples: Táticas só com Sistema, Mentalidade e Pressão (Defesa e Transição ficam no Modo completo), sem frases
+explicativas; Jogadores mostra só a minha equipa em pista, numa linha por jogador (o banco e as substituições estão em
+Táticas); Estatísticas com os 5 indicadores principais; o "Último relato" some nos separadores Jogo e Relato, onde se repete.
+O relato do jogo já não é cortado.
+
+Escolha do sistema à vista (0.3.5)
+----------------------------------
+Equipa › Táticas (Modo simples): três botões grandes 3-1 · 2-2 · 1-2-1 por cima da mentalidade
+(Defensivo / Equilibrado / Ofensivo), sem frases. Os mesmos três botões continuam no 5 inicial e no jogo ao vivo.
+
+Ecrã pequeno e lista de pedidos (0.4.0)
+---------------------------------------
+Pensado para o Safari na horizontal (só ~230 px de altura útil); o atalho no ecrã principal dá os 375 px completos.
+- Hoje: "Faltam N dias" bem grande no cartaz do próximo jogo; botão ✉ com um número vermelho (e-mails por ler) ao lado do Continuar.
+- Altura curta: os separadores sobem para a linha do título, ganhando espaço.
+- Plantel: linhas compactas, vê-se a lista toda em vez de um jogador de cada vez.
+- Mercado: propostas em cartões legíveis.
+- Pré-época: 4 botões (só o tipo de estágio) e o espaço dos amigáveis.
+- Jogo: sem as setas ◀ ▶ do relato.
+- Lesão / voltar a pôr jogador: janela refeita em grelha legível.
+- Notícias: lista limpa e leitura numa página própria (botão Voltar).
+
+Jogo ao vivo, convocatória e relatórios (0.4.1)
+-----------------------------------------------
+- Hoje: logótipo da prova no cartaz; botão 📅 do Calendário ao lado do ✉; "UD Oliveirense" já não fica cortado.
+- Confirmar convocatória: 3 linhas (guarda-redes, titulares, suplentes) e dois botões, sem desperdício de espaço.
+- Jogo: sem a frase "golos e cartões aparecem aqui"; posse, golos/cartões, relato e domínio empilhados (nada por cima de nada);
+  as laterais do ecrã já são aproveitadas (a zona segura estava a ser contada duas vezes).
+- Táticas ao vivo: a pista passa a lista dos 5 em campo (número, nome, nota, condição); toque para substituir como antes.
+- Relatórios em formato de documento (treinador adjunto, análises): compactos, 2 colunas.
+- Mercado › Contratos: cada contrato em 2 linhas. Scouting removido da versão móvel.
+
+Carregar jogo no iPhone (0.4.2)
+-------------------------------
+Corrigido: "Carregar" não fazia nada quando não havia gravações no aparelho (o iPhone bloqueia o seletor de ficheiros se
+não abrir logo no toque). Agora a janela abre sempre; "Escolher ficheiro…" abre o seletor do iPhone (Ficheiros) e a lista
+das gravações do aparelho aparece por cima, com "A abrir…" ao tocar.
+
+Pista na vertical e relato no tamanho normal (0.4.3)
+----------------------------------------------------
+- Jogo: o cartão do relato volta ao tamanho normal; golos e cartões ocupam o espaço livre por cima, com deslize.
+- Equipa › 5 inicial (Modo simples): a pista passa para a vertical, com 3/4 do comprimento (baliza própria em baixo);
+  os sistemas aparecem só com o nome (3-1, 2-2, 1-2-1), sem descrição nem número.
+
+Ordem em Equipa (0.4.4)
+-----------------------
+Equipa › Plantel · Táticas · 5 inicial (por esta ordem). O botão ⚡ Melhor 5 aparece no 5 inicial.
+
+Bandeira nos jogadores indisponíveis (0.4.5)
+--------------------------------------------
+Equipa › Plantel: quem não se pode convocar leva uma etiqueta colorida na coluna Conv. — 🌍 Selecção (azul), 🚑 Lesionado (laranja),
+🟥 Suspenso (vermelho), 🅱️ Equipa B / ⏳ Inscrição (cinzento) — e a linha fica com uma barra e um tom da mesma cor.
+
+Fechar o menu lateral (0.4.6)
+-----------------------------
+O menu ☰ fecha agora de 4 formas: botão vermelho "✕ Fechar menu" no topo, tocar na zona escura ao lado, deslizar para a esquerda,
+ou escolher um ecrã. (No iPhone o toque no fundo escuro não era reconhecido; passou a usar pointerdown/touchstart.)
+
+Calendário › Vista geral (0.4.7)
+--------------------------------
+Lista simples, a toda a largura: cada jogo em 2 linhas (data · adversário · resultado; local · competição), letra maior.
+
+Mercado › Propostas legíveis (0.4.8)
+------------------------------------
+Cada proposta recebida: clube e jogador em cima (nome completo, sem cortes), condições por baixo (a quebrar linha) e os botões
+Aceitar · Contrapropor · Recusar numa linha. Antes, as condições longas do empréstimo comiam o espaço do nome.
+
+Análise visual e menu inicial (0.4.9)
+- Menu inicial: selo laranja "VERSÃO MOBILE · Edição para telemóvel · v0.4.9" por baixo do logótipo; dica mais curta (já não fica cortada); cabe em 375 e 240 px de altura.
+- Separador ativo (Plantel/Táticas/…) a verde, os outros em fundo sólido escuro.
+- Textos longos passam a 2 linhas (1 linha só em altura < 330 px); toque para abrir tudo.
+- Data do cabeçalho com mais folga face ao botão Continuar.
+- Plantel: nomes e coluna Condição visíveis; nomes sem sublinhado tracejado nas listas.
+- Tabela: linhas mais compactas (7 equipas visíveis em vez de 6).
+- Gaveta: marca "HÓQUEI MANAGER MOBILE" já não sai do painel; pesquisa com texto completo.
+
+Menos níveis de navegação e pista maior (0.4.9, 2.ª parte)
+- 5 inicial: os botões 3-1 / 2-2 / 1-2-1 passam para a coluna da direita e a pista ganha ~20% (cerca de 160 px de largura a 375 px de altura); o banco por baixo da pista foi escondido (já se vê na lista).
+- Direção: a paginação 1/2/3 fica na mesma linha dos sub-separadores (menos uma linha).
+- Sub-separadores (Equipa A/B, Direção…, Vista mensal/geral): o ativo sublinhado a verde.
+- Mercado › Contratos: títulos redundantes escondidos (mais um contrato visível).
+
+Objetivos impostos e pausa (0.4.10)
+- Direção: sem negociação dos objetivos (os botões "Aceitar / Pedir mais ambicioso / Pedir mais prudente" ficam escondidos); o título passa a "Objetivos impostos pela Direção — Época …". Os objetivos ficam como a direção os propôs (sem bónus nem penalização por negociação). O e-mail de boas-vindas deixa de dizer que o objetivo pode ser negociado.
+- Jogo ao vivo: o botão deixa de mostrar "(aproveita para ajustar a equipa)" quando o adversário pede desconto de tempo; fica só "▶ Retomar".
+
+Pesquisa à mão e ficha do clube (0.4.11)
+- Botão 🔎 no cabeçalho (ao lado do ☰): abre a caixa de pesquisa por cima do ecrã, com o teclado já aberto; ✕ ou tocar fora fecha; escolher um resultado fecha-a. A caixa deixou de estar na gaveta.
+- Ficha do clube: deixa de mostrar a barra Classificação/Jogos/Estatísticas/Playoff/Calendário; cabeçalho numa só linha (escudo, nome, competição e reputação à esquerda; Classificação, Forma e Plantel à direita); separadores Clube/Títulos/Transferências/Academia logo a seguir; Plantel e dados do clube lado a lado (antes ficavam por baixo). Em altura curta (Safari) o cabeçalho é compacto e a ficha desliza.
+- O nome e os números do cabeçalho já não ficam cortados com "…".
+
+Ficha de jogador e decisão final (0.4.12)
+- Ficha de jogador: lista "Colegas de equipa" removida; escudo e OVR na mesma linha dos separadores Perfil/Pessoal/Histórico; botão "Voltar" de baixo escondido (o ← do cabeçalho faz o mesmo). Perfil em 3 colunas: Técnica | Físico & Mental | resumo (nome, carga, moral, condição, satisfação); estatísticas por baixo.
+- Decisão final (empréstimo, compra e venda): janela compacta, dados em 2 colunas, botões lado a lado; cabe sem deslizar em 375 e 240 px de altura.
+
+Correção: frase da pausa a piscar (0.4.13)
+- O jogo reescreve o botão de pausa a cada passo e a frase "(aproveita para ajustar a equipa)" aparecia por instantes. Agora é retirada de imediato, antes de ser pintada (observador no próprio botão).
+
+Ficha do jogador (0.4.44)
+--------------------------
+O nome do jogador passa a aparecer em grande destaque no topo da coluna da direita da ficha, com a posição e a idade por baixo. No painel "Negociar com …" o pedido do clube cabe numa linha e o botão "Fazer proposta" já não fica cortado.
+
+A seleção como um clube teu (0.4.43)
+- Na seleção escolhes tu os jogadores: Plantel, Táticas e jogos ao vivo/simulados, com o mesmo motor do clube. O botão do cabeçalho passa a rodar Clube → Seleção A → Sub-19 → Clube.
+- Podes convocar qualquer jogador da nacionalidade (Sub-19: só quem tem idade). "Editar convocatória" no Plantel; no prazo de cada Europeu/Mundial aparece a decisão "Confirmar convocatória" e, depois, ninguém sai nem entra até ao fim do torneio.
+- A seleção não tem Finanças nem Mercado (e nem Staff). Na Direção vês a federação: confiança, objetivos por torneio e participações anteriores.
+- Quando chega uma notícia urgente ou que exige decisão do outro cargo, o jogo muda de cargo sozinho e abre o e-mail. Em dia de jogo muda para o cargo a que o jogo pertence.
+
+Clube e Seleção, carreira pessoal (0.4.42)
+- Quando aceitas ser selecionador, aparece no cabeçalho um botão redondo (🏟️ ou a bandeira) que alterna entre o clube e a seleção; a bolinha vermelha mostra os e-mails por ler do outro cargo.
+- Na seleção mudam o ecrã Hoje (próximo jogo, adversário, grupo), o Plantel (convocados), o Calendário e a caixa de e-mail; Finanças, Direção, Staff, Mercado e Táticas ficam escondidos (se abrires uma delas, voltas ao clube).
+- O separador "Clube" passa a chamar-se "Seleção" enquanto estás na seleção. O contexto fica gravado no jogo.
+- A Carreira saiu do separador Clube: tem agora o seu próprio separador "Treinador", igual nos dois cargos.
+
+Propostas de outros clubes e prémios (0.4.41)
+- Carreira: as propostas de outros clubes para o treinador aparecem no topo, com Aceitar, Recusar e Mais tempo (antes o painel ficava escondido no telemóvel).
+- No e-mail da proposta há agora o botão "Ver proposta →", que abre logo esse painel.
+
+Jogo ao vivo: nomes, relato e rotação (0.4.40)
+- Separador Táticas durante o jogo: os nomes já não ficam por cima do OVR; nomes compridos (alcunhas) cortam com "…" na pista e no banco, e a percentagem de forma fica sempre à vista.
+- Táticas ao vivo: o menu do sistema tático ficou um pouco mais estreito (mais espaço para os nomes) e o botão "Pedir Desconto de Tempo" cabe sempre no ecrã, sem cortar.
+- Táticas ao vivo: a pista e o banco aparecem sempre por ordem — guarda-redes, defesas/médios e avançados — e a barra de forma passou para o fundo de cada linha, dando mais espaço aos nomes.
+- A bola de golo (e os cartões) junto ao jogador passa a ficar à frente do nome, sempre visível, em branco para se ver bem; só o apelido é cortado se for comprido.
+- Em ecrãs baixos (horizontal) a tira "Último relato" — onde aparece o marcador do golo — passou a ficar sempre visível.
+- Ao rodar o telemóvel, a altura da página é recalculada (já não fica a parte de baixo cortada).
+
+Janelas do Staff com os botões sempre à vista (0.4.39)
+- Corrigido: nas janelas "Fim de contrato", "Cobiça de outro clube" e "Proposta de staff" o rodapé ficava cortado em ecrãs baixos e não se via Renovar / Não renovar / Aceitar (ficava-se preso). As janelas ficaram mais compactas e os botões ficam fixos em baixo; se faltar espaço, o conteúdo desliza.
+
+Guardar sempre com o mesmo nome (0.4.38)
+- Cada clube tem uma só gravação no aparelho: "Guardar" substitui a anterior em vez de criar uma nova com a data. O ficheiro exportado chama-se pista-<clube>.json (sem data), por isso, ao guardar em Ficheiros, o iPhone/Android oferece substituir o antigo. Em "Carregar" aparece a data do jogo e a hora em que guardaste. As gravações antigas com data no nome, do mesmo clube, são substituídas na primeira vez que guardares.
+
+Staff no telemóvel e textos de playoff (0.4.37)
+- Clube: novo separador "Staff" (entre Direção e E-mail). Mostra a equipa técnica e, nas vagas, o botão "Contratar" (e "Mudar" nos que já tens); a janela de candidatos cabe no ecrã, com Ficha e Contratar sempre à vista. Quando perdes um membro do staff (reforma, fim de contrato, cobiça de outro clube), é por aqui que contratas o substituto.
+- Jogo 0.4.54: nas notícias dos Jogos Grandes e Clássicos, em playoff e em taça já não se fala de pontos, jornada, tabela nem de «ponto» no empate. Os comentários dos treinadores e presidentes falam de vitória, série e eliminatória.
+
+Amigáveis no telemóvel (0.4.36)
+- Calendário: tocar num dia livre abre uma folha por cima do calendário com Amigável / Quadrangular, adversário, local e "Enviar proposta" (antes o formulário ficava fora do ecrã). O botão "Fechar" volta ao calendário.
+- E-mail "Convite para amigável": passa a ter os botões Aceitar e Recusar, a responder logo ali, sem ir ao Calendário.
+
+Substituições sem deslizar (0.4.35)
+- Jogo ao vivo > Táticas (Modo simples, ecrã na horizontal): os 5 em pista ficam numa coluna e o banco ao lado, com número, nome, OVR e forma. Vês todos os jogadores de uma vez e substituis com dois toques (suplente, depois quem sai), sem deslizar para baixo.
+- Em ecrãs mais estreitos (cerca de 667 px) o OVR dos jogadores em pista fica escondido para caber tudo.
+
+Livres diretos e penáltis nas Táticas (0.4.34)
+- Equipa > Táticas (Modo simples): a linha de baixo passa a ter três botões — Capitão, Livres diretos e Penáltis. Tocas num deles e escolhes o jogador (ou "Automático", em que o motor escolhe em pista). A lista mostra Bolas Paradas, Determinação e o historial de golos/tentativas.
+
+Capitão nas Táticas (0.4.33)
+- Equipa > Táticas (Modo simples): nova linha "Capitão: ..." com o botão "Escolher capitão", que abre a lista de jogadores (influência no grupo, liderança, épocas no clube). Antes só existia no Plantel do Modo completo.
+
+Menu reordenado, Mercado compacto e Taça legível (0.4.32)
+- Menu lateral, de cima para baixo: Hoje, Equipa, Clube, Tabela, Mercado.
+- Partida: a barra lateral mostra a competição (com o logótipo, quando existe) e a jornada ou a eliminatória.
+- Mercado: listas mais compactas (propostas, livres, empréstimos, lista) — veem-se mais jogadores ao mesmo tempo.
+- Taça: Tabela > Jogos mostra cada eliminatória com os jogos em duas colunas, o teu jogo realçado e o vencedor a negrito.
+- Jogo (as duas versões): o objetivo da direção "chegar a X" da Taça passa a cumprir-se ao entrar nessa fase (antes era preciso ganhar a eliminatória); as fasquias subiram uma ronda.
+
+Calendário no Clube, estatísticas compactas (0.4.31)
+- O Calendário passou da Tabela para o Clube (entre Relatórios e Carreira); o botão 📅 do ecrã Hoje abre-o.
+- Nos dias de jogo aparece um "J" na casa do dia; ao tocar nesse dia vê-se o escudo do adversário, a competição e o local.
+- Separadores Vista mensal / Vista geral / Pré-época maiores, para tocar à primeira.
+- Tabela > Estatísticas: duas colunas, uma linha por jogador e letra pequena (cabem 10 linhas por lista).
+- Hoje: o botão "Ir para o Jogo" já não empurra o envelope e o calendário para fora do cartão.
+
+Só os relatórios do adjunto ficam à parte (0.4.30)
+- Em Clube > Relatórios ficam só os relatórios do adjunto (pré-jogo e pós-jogo). As lesões, as altas médicas e todos os relatórios mensais (resumos) voltam a estar na caixa de entrada e a contar como e-mails por ler.
+
+Relatórios à parte, Direção legível e menos cartões (0.4.29)
+- Relatórios do adjunto: deixam de aparecer na caixa de entrada e de contar nos e-mails por ler. Ficam em Clube > Relatórios (com o número dos que estão por ler); o E-mail mostra só as mensagens normais.
+- Relatórios sem o texto do início (clube, departamento e título repetiam o assunto); fica só o essencial.
+- Direção: a confiança e os objetivos estão logo na primeira página, em 3 cartões legíveis (sem cortes com "…"); o presidente passa para a página 2. Em altura curta (Safari na horizontal) também cabem.
+- Jogo (as duas versões): menos cartões por jogo — amarelos de ~5,1 para ~3,3 e azuis de ~2,1 para ~1,7 (vermelhos ~0,10).
+
+Nomes dos clubes no jogo, Patrocínios legíveis e gráficos nas Finanças (0.4.28)
+- Jogo ao vivo: o nome de cada equipa já não fica cortado com reticências; a letra é mais pequena e o nome pode ocupar 2 linhas.
+- Direção > Patrocínios: tabela compacta que cabe no ecrã (botão Rescindir sempre visível). As "Propostas recebidas" (botão Negociar) passaram para este separador, no topo; antes ficavam escondidas no separador "Direção".
+- Finanças: voltam os gráficos (Saldo, Receitas e despesas, Dívida, Fim de época), um de cada vez, com separadores curtos por cima.
+- Corrigido: ao mudar de separador (por exemplo para Patrocínios) a tira de páginas não era refeita e parte do conteúdo ficava fora do ecrã.
+
+Jogo ao vivo: cabeçalho das equipas maior (0.4.27)
+- Escudos, nomes e golos das duas equipas passam a ser bem maiores e a linha do topo ganha altura (58 px em ecrã normal, 48 px em Safari na horizontal). Os nomes compridos cortam com reticências em vez de empurrarem o resto; o relógio ficou maior.
+
+Hoje: rectângulos que enchem sempre o espaço (0.4.26)
+- O saldo passou a ser mais um rectângulo da grelha das provas. A grelha escolhe sozinha 2, 3, 1 ou 4 colunas e estica as linhas para ocupar todo o espaço livre por baixo do cartaz; o último rectângulo ocupa as colunas que sobram.
+- A informação de cada prova (nome, lugar, jornada/fase) nunca é cortada com reticências: o texto quebra linha. O cartaz encolhe o que for preciso (continua o maior, mínimo ~96 px) para que tudo caiba; só se mesmo assim não couber (altura de Safari) é que a grelha desliza na vertical.
+
+Hoje com cartaz mais pequeno (0.4.25)
+- O cartaz do próximo jogo continua a ser o maior elemento, mas ocupa menos altura (escudos mais pequenos, sem logótipo nem local); a prova e a fase mantêm-se sempre visíveis.
+- As provas passam a uma grelha de 2 colunas por baixo do cartaz, com o saldo ao lado; se forem muitas, a grelha desliza na vertical e um esbatido indica que há mais. Tocar numa prova abre-a.
+
+Ecrã Hoje renovado (0.4.24)
+- Sem "Condição". O nome da prova e a jornada/fase aparecem sempre no cartaz do próximo jogo (antes cortava em "CAMPEONATO...").
+- Faixa deslizante com TODAS as provas em que estás (campeonato, taças, supertaças, Europa...): logótipo, nome, lugar e jornada/fase; a do próximo jogo fica destacada. Tocar abre a prova.
+- O saldo é clicável e abre as Finanças. Forma recente (V-E-D) por baixo de cada equipa, botão Continuar com brilho suave.
+
+Jogo base 0.4.38: relatórios sucintos e competições clicáveis (móbile 0.4.23)
+- O jogo (PC e móbile) passa a 0.4.38: os relatórios em formato de documento (análise do treinador adjunto, lesões, scouting, etc.) já não têm o comentário solto por cima, nem "Em resumo", subtítulo e rodapé; as linhas sem informação ("nenhuma", "ninguém", "—") não aparecem; a análise pós-jogo deixou de repetir os números em etiquetas.
+- Qualquer nome de competição que apareça numa notícia (título ou texto) é clicável e abre essa competição.
+
+Carreira com todos os jogos oficiais, relatórios sem repetições e jogadores das duas equipas (0.4.22)
+- A carreira do treinador (jogos, V-E-D, % de vitórias, mandato) passa a contar todos os jogos oficiais do utilizador: campeonato, taças, supertaças, provas europeias, playoffs. Os de preparação não contam. O jogo original só contava o campeonato; esta versão acrescenta a contagem dos restantes (única alteração ao app.js da cópia móbile, feita pelo make_mobile.py). Só conta daqui para a frente: jogos já feitos antes ficam como estavam.
+- Relatórios do jogo (treinador adjunto, etc.): sem o texto solto por cima e sem o bloco "Em resumo".
+- Jogo ao vivo > Jogadores: mostra as duas equipas lado a lado (casa e fora); antes só se via a da casa.
+
+Carreira do treinador, sem Histórico de eventos e envelope corrigido (0.4.21)
+- Clube > "Carreira" (no lugar de "Histórico"): o teu nome, % de vitórias da carreira, jogos, V-E-D, % do mandato actual, títulos, vezes campeão, a lista de títulos e a tabela de clubes (época, clube, J, V-E-D, %V). Botão "Ficha" abre a ficha do treinador do jogo; "Mais" mostra o resto (candidaturas, selecções).
+- O "Histórico" de eventos do clube saiu do menu e da tira do Clube.
+- Envelope pequeno: o número vem agora do número vermelho do botão E-mail do jogo, por isso desce ao ler mensagens e sobe quando chegam novas. O toque abre sempre a lista de e-mails, a partir de qualquer ecrã; se já estás a ler uma mensagem, volta à lista. Zona de toque maior.
+
+Janela de proposta compacta (0.4.20)
+- "Fazer proposta" (Comprar / Pedir emprestado): a janela cabe no ecrã sem deslizar. Cabeçalho do jogador numa linha, passos (Clube · Jogador · Confirmar) e Comprar/Pedir emprestado na mesma linha, "A tua proposta" e "Impacto no clube" lado a lado, botão de enviar em baixo à direita.
+
+Ficha de jogador em ecrã inteiro e proposta compacta (0.4.19)
+- A ficha de jogador deixa de ter por cima a tira de separadores do ecrã de onde se veio (Classificação/Jogos…, Plantel/Táticas…). Volta-se com ←. Ganha-se altura: a ficha do guarda-redes cabe inteira sem deslizar.
+- "Negociar com …" (fase da carreira, valor de mercado, pedido do clube) passa a 3 linhas pequenas e um botão "Fazer proposta", na coluna da direita, sem deslizar.
+
+Sem scouting na ficha de jogador (0.4.18)
+- Retirados da ficha de jogadores de outras equipas os pedidos de relatório de scouting (completo e rápido), com os preços. O scouting já estava escondido no Mercado desde a 0.4.1; faltava este.
+- Ficha de jogador de outra equipa arrumada (atributos, estatísticas, golos sofridos e o painel "Negociar com ..." em largura total no fim).
+
+Ficha de jogador sem repetições (0.4.17)
+- Retirada a caixa "É titular (próxima jornada)" da ficha (quem joga decide-se no 5 inicial).
+- A linha "Carreira" deixa de repetir os cartões (já estão na tabela de estatísticas): fica "Carreira: N jogos, N golos, N assist.".
+- Linhas dos atributos 1 px mais baixas: o Perfil de um jogador de campo cabe inteiro sem deslizar (375 px de altura).
+
+Ficha do guarda-redes arrumada e envelope reforçado (0.4.16)
+- Ficha de jogador de guarda-redes: o bloco "Golos sofridos" e a caixa "É titular (próxima jornada)" já não se sobrepõem. "É titular" fica na coluna da direita, por baixo do estado de contentamento; "Golos sofridos" fica por baixo das estatísticas (desliza-se um pouco para o ver).
+- Botão ✉️ do cabeçalho: passa a abrir o E-mail logo ao toque (e também ao clique), uma só vez por toque.
+
+Ficha de jogador mais pequena e botão de e-mails (0.4.14 / 0.4.15)
+- Ficha de jogador, separador Perfil: letra e linhas um pouco mais pequenas; atributos, estatísticas da época, carreira e "É titular" cabem sem deslizar (375 px de altura).
+- Novo botão ✉️ no cabeçalho, do tamanho do 🔎, com o número de e-mails por ler (bolinha vermelha; sem bolinha quando não há). Aparece em todos os ecrãs (menos no ecrã Hoje, que já tem o seu botão grande — assim não se repete). Toca e abre Clube · E-mail.

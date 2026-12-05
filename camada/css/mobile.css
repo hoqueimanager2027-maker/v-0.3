@@ -1,0 +1,1822 @@
+/* ============================================================================
+   Hóquei Manager Mobile — camada para telemóvel (0.4.38)
+   ----------------------------------------------------------------------------
+   Versão móbile INDEPENDENTE do jogo: este ficheiro só existe na cópia móbile (o jogo original
+   não o tem). O <html> leva sempre a classe .is-mobile (script injetado no <head> pelo make_mobile.py).
+   Pensado para telemóvel na HORIZONTAL (844×390 num iPhone 14, 932×430 num 15 Pro Max,
+   667×375 num SE). Na vertical aparece o aviso #hmRodar a pedir para rodar o telemóvel
+   (o Safari não deixa uma página bloquear a orientação).
+   ========================================================================= */
+
+/* ---- Aviso "roda o telemóvel" (só na vertical) ---- */
+#hmRodar{display:none}
+@media (orientation:portrait) and (max-width:520px){
+  html.is-mobile #hmRodar{
+    display:flex;position:fixed;inset:0;z-index:5000;align-items:center;justify-content:center;
+    background:#0e1634;color:#fff;text-align:center;padding:24px;box-sizing:border-box;
+    font-family:var(--font-body,system-ui,sans-serif);
+  }
+  html.is-mobile #hmRodar .hm-rodar-in{display:flex;flex-direction:column;gap:10px;align-items:center;max-width:300px}
+  html.is-mobile #hmRodar b{font-size:24px}
+  html.is-mobile #hmRodar span{font-size:16px;opacity:.8;line-height:1.35}
+  html.is-mobile #hmRodar .hm-rodar-ico{font-size:64px;line-height:1;animation:hmRodar 2.4s ease-in-out infinite}
+}
+@keyframes hmRodar{0%,20%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
+
+/* ---- Base tátil ---- */
+html.is-mobile{-webkit-text-size-adjust:100%;text-size-adjust:100%;overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
+html.is-mobile body{overscroll-behavior:none;-webkit-touch-callout:none}
+html.is-mobile button,html.is-mobile .btn,html.is-mobile a,html.is-mobile [role="button"],
+html.is-mobile .tp-tok,html.is-mobile .tp-row,html.is-mobile .tp-chip,html.is-mobile .hub-nav-btn{touch-action:manipulation}
+/* iOS faz zoom automático em campos com letra < 16 px */
+html.is-mobile input,html.is-mobile select,html.is-mobile textarea{font-size:16px}
+html.is-mobile .hub-view{-webkit-overflow-scrolling:touch}
+
+/* Sem botão "Sair" numa página web (não há nada para fechar) */
+html.is-mobile #exitBtn,html.is-mobile #menuExitBtn{display:none!important}
+
+/* ---- Estrutura: altura real do ecrã (dvh), zonas seguras do entalhe ---- */
+html.is-mobile body.modern-theme .wrap{
+  height:100vh;height:100dvh;height:var(--hm-h,100dvh);
+  padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);
+  box-sizing:border-box;
+}
+html.is-mobile body.modern-theme .hm-main{
+  height:100vh;height:100dvh;height:var(--hm-h,100dvh);
+  padding:max(4px,env(safe-area-inset-top)) 8px max(4px,env(safe-area-inset-bottom));gap:4px;
+  display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);
+  align-items:center;
+}
+
+/* ---- Cabeçalho numa só linha: ☰ · clube · data · voltar · título ---- */
+html.is-mobile body.modern-theme .topbar{grid-column:1;grid-row:1;padding-left:42px;position:relative;min-width:0}
+html.is-mobile body.modern-theme .topbar .brand{display:none}
+html.is-mobile body.modern-theme .cm3-nav-toggle{
+  display:flex;align-items:center;justify-content:center;
+  position:absolute;left:0;top:50%;transform:translateY(-50%);
+  width:38px;height:38px;border-radius:9px;background:var(--glass-2);
+  border:1px solid var(--glass-border);color:var(--text);font-size:21px;line-height:1;cursor:pointer;z-index:20;padding:0;
+}
+html.is-mobile body.modern-theme .clubchip{gap:7px;padding:2px 10px 2px 4px;border-radius:9px;max-width:210px}
+html.is-mobile body.modern-theme .clubchip .dot{width:32px;height:32px;font-size:13px;border-radius:6px;flex:none}
+html.is-mobile body.modern-theme .clubchip .lbl{display:none}
+html.is-mobile body.modern-theme .clubchip .n{font-size:16px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
+html.is-mobile body.modern-theme .hub-bar{grid-column:2;grid-row:1;gap:8px;flex-wrap:nowrap;min-width:0}
+html.is-mobile body.modern-theme .hub-date{padding:2px 9px;border-radius:9px;max-width:55%;gap:6px}
+html.is-mobile body.modern-theme .hub-date::before{font-size:15px}
+html.is-mobile body.modern-theme .hub-date-val{font-size:14.5px;line-height:1.2}
+html.is-mobile body.modern-theme .hub-date-next{font-size:12.5px;line-height:1.15}
+html.is-mobile body.modern-theme .hub-back-btn{font-size:15px;padding:6px 10px;min-height:34px}
+html.is-mobile body.modern-theme .cm3-context span:first-child{font-size:16px;line-height:1.15}
+html.is-mobile body.modern-theme .cm3-context span:last-child{display:none}
+
+/* ---- Vistas: ocupam a linha de baixo, com scroll natural ---- */
+html.is-mobile body.modern-theme .hm-main > .hub-view:not(.hidden){
+  grid-column:1 / -1;grid-row:2;align-self:stretch;min-height:0;padding-right:0;
+  overflow-y:auto!important;overflow-x:hidden!important;
+}
+html.is-mobile body.modern-theme.match-view-active .hm-main{padding:0;display:block}
+html.is-mobile body.modern-theme.match-view-active .wrap{height:100vh;height:100dvh;height:var(--hm-h,100dvh)}
+/* escala automática do ecrã (computador) desligada: no telemóvel a página tem scroll natural */
+html.is-mobile #resumoDash,html.is-mobile #taticasContent{zoom:1!important}
+html.is-mobile #tpRink{width:100%!important;margin-inline:0!important}
+
+/* ---- Menu lateral: sempre em gaveta ---- */
+html.is-mobile body.modern-theme .hub-nav{
+  position:fixed;left:0;top:0;bottom:0;width:272px;height:100vh;height:100dvh;height:var(--hm-h,100dvh);min-height:0;
+  padding:max(8px,env(safe-area-inset-top)) 12px max(8px,env(safe-area-inset-bottom));
+  padding-left:max(12px,env(safe-area-inset-left));
+  transform:translateX(-105%);transition:transform .2s ease;z-index:900;
+  -webkit-overflow-scrolling:touch;
+}
+html.is-mobile body.modern-theme.cm3-nav-open .hub-nav{transform:translateX(0);box-shadow:4px 0 18px rgba(0,0,0,.5)}
+html.is-mobile body.modern-theme.cm3-nav-open:after{content:"";position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:800}
+html.is-mobile body.modern-theme .hub-nav-btn,html.is-mobile body.modern-theme .cm3-side-action{padding:9px 10px;font-size:16.5px;min-height:40px}
+html.is-mobile body.modern-theme .hub-nav .btn.hub-continue-btn{padding:10px 14px;font-size:17px;min-height:42px}
+html.is-mobile body.modern-theme .global-search-input{padding:9px 10px}
+
+/* ---- Alvos tácteis ≥ 40 px nos controlos mais usados ---- */
+html.is-mobile .btn,html.is-mobile button.btn{min-height:38px}
+html.is-mobile .tab-btn,html.is-mobile .sub-tab,html.is-mobile [role="tab"]{min-height:38px}
+
+/* ---- Janelas e ecrãs sobrepostos: cabem sempre no ecrã (rolam se for preciso) ---- */
+html.is-mobile .overlay,html.is-mobile .modal-overlay{padding:6px;box-sizing:border-box}
+html.is-mobile .overlay > *,html.is-mobile .modal-overlay > *{max-height:calc(100vh - 12px);max-height:calc(100dvh - 12px);overflow-y:auto;-webkit-overflow-scrolling:touch;box-sizing:border-box}
+html.is-mobile #avisoLegalOverlay .aviso-legal-card{max-height:calc(100dvh - 12px)!important;padding:12px 16px}
+html.is-mobile #avisoLegalOverlay .brand-logo-hero{max-width:130px!important}
+
+/* ---- Toasts por cima da barra do iPhone ---- */
+html.is-mobile .hm-toast{bottom:max(16px,env(safe-area-inset-bottom))}
+
+/* ---- Menu inicial: logótipo à esquerda, botões à direita (cabe em 390 px de altura) ---- */
+html.is-mobile #mainMenuOverlay .select-card{
+  display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;column-gap:18px;row-gap:4px;
+  max-width:660px!important;padding:12px 18px;overflow-y:auto;
+}
+html.is-mobile #mainMenuOverlay .brand-logo-hero{max-width:100%;margin:0;grid-column:1;grid-row:1}
+html.is-mobile #mainMenuOverlay .select-card > div{margin-top:0!important;gap:7px!important;grid-column:2;grid-row:1 / span 3}
+html.is-mobile #mainMenuOverlay .select-card > div .btn{padding:9px 12px!important;font-size:16px}
+html.is-mobile #mainMenuOverlay .hm-contact-block{grid-column:1 / -1;grid-row:4;margin:2px 0 0;font-size:12px;line-height:1.3}
+html.is-mobile .select-card{padding:12px 16px}
+html.is-mobile .select-card h2{font-size:20px}
+html.is-mobile .select-card p{margin-bottom:10px}
+
+/* ---- Tácticas: pista maior à esquerda, lista à direita; toca no jogador e depois no lugar ---- */
+html.is-mobile #tacPista{--tks:.8}
+html.is-mobile .tp-main{gap:10px}
+html.is-mobile .tp-tok{cursor:pointer}
+html.is-mobile .tp-st{min-height:30px}
+html.is-mobile #tacPista .tp-row{padding:4px 8px}
+@media (max-width:720px){ html.is-mobile #tacPista{--tks:.62} }
+
+/* ---- Dica no menu inicial e ecrã de carregamento ---- */
+html.is-mobile .hm-web-dica{grid-column:1;grid-row:3;margin:0!important;font-size:12px!important;line-height:1.3;color:var(--text-muted,#9aa6b8);text-align:left;align-self:start}
+#hmCarregar{position:fixed;inset:0;z-index:6000;background:#0e1634;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font:600 16px/1.2 system-ui,sans-serif}
+#hmCarregar img{width:min(46vw,260px);height:auto}
+#hmCarregar.fora{opacity:0;pointer-events:none;transition:opacity .35s}
+
+/* ---- Jogo ao vivo: cabe em 390 px de altura e na largura do ecrã ---- */
+html.is-mobile body.modern-theme .match-desk{
+  height:100vh!important;height:100dvh!important;height:var(--hm-h,100dvh)!important;
+  grid-template-columns:minmax(0,1fr)!important;grid-template-rows:58px minmax(0,1fr) 26px!important;
+  padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);box-sizing:border-box;
+}
+html.is-mobile .match-footer{display:none!important}
+html.is-mobile body.modern-theme .match-score-header{
+  grid-template-columns:minmax(0,1fr) 124px minmax(0,1fr)!important;min-height:58px!important;height:58px!important;flex-basis:58px!important;
+}
+html.is-mobile body.modern-theme .score-team{font-size:21px!important;padding:0 10px!important;min-width:0;gap:10px;overflow:hidden}
+html.is-mobile body.modern-theme .score-team strong{height:42px!important;min-width:44px!important;font-size:30px!important;border-radius:9px}
+/* 0.4.28: nomes compridos já não ficam cortados: letra mais pequena e até 2 linhas */
+html.is-mobile #homeNameSb,html.is-mobile #awayNameSb{flex:1 1 0;min-width:0;overflow:hidden;white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;font-size:15.5px;line-height:1.08;text-align:center;overflow-wrap:anywhere}
+html.is-mobile .score-team .crest-img,html.is-mobile .score-team .dot{width:44px!important;height:44px!important;flex:0 0 44px;margin:0!important}
+html.is-mobile body.modern-theme .score-centre span{font-size:12px;letter-spacing:.04em}
+html.is-mobile body.modern-theme .score-centre strong{font-size:26px!important;line-height:1.05}
+html.is-mobile body.modern-theme .score-centre small{display:none}
+html.is-mobile body.modern-theme .score-centre{justify-content:center;gap:0}
+html.is-mobile body.modern-theme .match-layout{grid-template-columns:112px minmax(0,1fr)!important;min-height:0}
+html.is-mobile .match-side-menu{padding:4px!important;gap:3px;overflow-y:auto!important}
+html.is-mobile .match-side-menu > .match-tab-btn,html.is-mobile .match-side-spacer{display:none!important}
+html.is-mobile .match-minute{font-size:20px!important;padding:4px!important}
+html.is-mobile .match-menu-btn,html.is-mobile .match-speed{padding:7px 6px!important;font-size:15px!important;min-height:38px}
+html.is-mobile .side-discipline{padding:3px!important;font-size:12.5px!important}
+html.is-mobile body.modern-theme .match-tabs{flex:0 0 40px!important;padding:3px 6px 0!important;gap:3px}
+html.is-mobile .match-main .match-tab-btn{padding:6px 2px!important;font-size:14px!important;min-height:34px}
+html.is-mobile .match-tab-panel,html.is-mobile [data-match-panel="players"],html.is-mobile [data-match-panel="stats"],html.is-mobile [data-match-panel="report"]{height:auto!important;flex:1 1 0!important;min-height:0!important;overflow:auto;-webkit-overflow-scrolling:touch}
+html.is-mobile .match-tab-panel .feed{height:auto!important;max-height:none}
+html.is-mobile .match-photo-stage{height:100%!important;min-height:0!important}
+html.is-mobile .latest-event{padding:8px 12px!important}
+html.is-mobile .latest-event h2{font-size:16px!important;margin:0 0 2px!important}
+html.is-mobile .latest-event p{font-size:14.5px!important;margin:0!important;line-height:1.25}
+html.is-mobile .match-key-events{font-size:13px!important}
+html.is-mobile .possession-block{padding:3px 8px!important;top:6px!important}
+html.is-mobile .posse-label{font-size:12px!important}
+html.is-mobile .dominance-block{padding:3px 8px!important;bottom:4px!important;font-size:11.5px!important}
+html.is-mobile .live-tactics-strip{height:32px!important}
+html.is-mobile .last-commentary{font-size:13.5px!important;height:26px!important;flex-basis:26px!important;padding:3px 8px!important;line-height:1.3}
+
+/* ---- Modo simples (por defeito) e Modo completo ----
+   O modo simples só esconde entradas de menu e separadores; as regras do jogo não mudam e as ligações
+   dentro dos e-mails continuam a abrir os ecrãs escondidos. O botão da gaveta alterna para o modo completo. */
+html.hm-lite .hub-nav-btn[data-view="staff"],
+html.hm-lite .hub-nav-btn[data-view="carreira"],
+html.hm-lite #taticasContent > .subtabs-bar [data-subtab="clube"],
+html.hm-lite #viewFinancas .subtabs-bar [data-subtab="orcamento"],
+html.hm-lite #viewFinancas .subtabs-bar [data-subtab="plantel"],
+html.hm-lite #viewFinancas .subtabs-bar [data-subtab="movimentos"],
+html.hm-lite #mercadoSubtabs [data-mtab-btn="contratos"],
+html.hm-lite #mercadoSubtabs [data-mtab-btn="scouting"],
+html.hm-lite #mercadoSubtabs [data-mtab-btn="movimentos"]{display:none!important}
+/* Finanças fica só com "Resumo e projeção": sem barra de separadores */
+html.hm-lite #viewFinancas .subtabs-bar{display:none!important}
+html.is-mobile #hmModoBtn{font-weight:700}
+
+/* ---- Auditoria visual: letra mínima de 13 px em texto de leitura (12 px em etiquetas de 1-2 palavras) ---- */
+html.is-mobile .calnum,html.is-mobile .calgrid-h,html.is-mobile .cal-liv,
+html.is-mobile .bal-trend,html.is-mobile .bal-chip,html.is-mobile .ficha-chip,html.is-mobile .rs-badge,
+html.is-mobile .rep-org,html.is-mobile .rep-rl,html.is-mobile .rep-foot,html.is-mobile .rep-chip,
+html.is-mobile .cm3-side-contact,html.is-mobile .cm3-side-contact a{font-size:13px!important}
+html.is-mobile .calchip{font-size:12.5px!important}
+html.is-mobile .rs-mundo-k,html.is-mobile .rs2-mundo-t,html.is-mobile .roster-badge,html.is-mobile .tp-dot{font-size:12.5px!important}
+html.is-mobile .tp-dot{min-width:20px;min-height:20px}
+html.is-mobile .cm3-side-contact{line-height:1.3}
+html.is-mobile #directionContent .data-table td,html.is-mobile #directionContent .data-table th,
+html.is-mobile #directionContent label,html.is-mobile #taticasContent label{font-size:13px!important}
+
+/* E-mail: a mensagem ocupa a linha inteira; botões por baixo, lado a lado */
+html.is-mobile .email-reading-header{display:grid!important;grid-template-columns:auto minmax(0,1fr);gap:6px 10px;align-items:center}
+html.is-mobile .email-reading-header-main{min-width:0}
+html.is-mobile .email-reading-subject{font-size:17px!important;line-height:1.25;word-break:normal;overflow-wrap:break-word;hyphens:none}
+html.is-mobile .email-reading-actions{grid-column:1 / -1;display:flex;gap:8px;justify-content:flex-start}
+html.is-mobile .email-reading-actions .btn{min-height:36px;padding:6px 14px}
+html.is-mobile .email-reading-meta{font-size:13px}
+
+/* Táticas: cabeçalho mais compacto, o campo aparece mais cedo */
+html.is-mobile #tacPista .tp-top{gap:6px 12px;margin-bottom:4px;flex-wrap:wrap;align-items:center}
+html.is-mobile #tacPista .tp-kpis{gap:4px 16px;flex-wrap:nowrap}
+html.is-mobile #viewTaticas .panel-head{padding-top:4px;padding-bottom:4px}
+html.is-mobile #viewTaticas .subtabs-bar{margin-bottom:2px}
+
+html.is-mobile .ficha-nome small,html.is-mobile .ficha-head small,html.is-mobile #viewClube small{font-size:13px!important}
+html.is-mobile .rs-mundo-k{font-size:12.5px!important}
+html.is-mobile #staffContent{overflow-x:auto;-webkit-overflow-scrolling:touch}
+html.is-mobile .pm-retro-stat-table{max-width:100%}
+html.is-mobile .pm-retro .ttl span,html.is-mobile .ficha-kpi small,html.is-mobile .ficha-sec-title small{font-size:13px!important}
+html.is-mobile #viewClube h4,html.is-mobile #viewClube label,html.is-mobile .modal label,html.is-mobile .pm-retro label{font-size:13px!important}
+html.is-mobile #managerNameOverlay label{font-size:13px!important}
+html.is-mobile .ps-count span{font-size:13px!important}
+html.is-mobile .rep-sec h4{font-size:13px!important}
+html.is-mobile #contractsCenterList .fixture-row span{font-size:13px!important}
+/* Ecrãs mais estreitos (667 px): tabelas largas deslizam em vez de saírem do ecrã */
+html.is-mobile .hub-view .panel-body{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* =====================================================================================================
+   MODO APP: moldura fixa, sem scroll da página. Cabeçalho fino, sem barra de título (o título já está no
+   cabeçalho, à direita), separadores numa tira fina, conteúdo em colunas que cabem no ecrã. Só as listas
+   longas deslizam, dentro da sua própria caixa.
+   ===================================================================================================== */
+html.is-mobile body.modern-theme .hm-main{padding:max(3px,env(safe-area-inset-top)) 8px max(3px,env(safe-area-inset-bottom));gap:3px}
+html.is-mobile body.modern-theme .cm3-nav-toggle{width:32px;height:32px;font-size:18px;border-radius:8px}
+html.is-mobile body.modern-theme .topbar{padding-left:38px}
+html.is-mobile body.modern-theme .clubchip .dot{width:26px;height:26px;font-size:11px}
+html.is-mobile body.modern-theme .clubchip .n{font-size:14.5px}
+html.is-mobile body.modern-theme .hub-date{padding:1px 8px}
+html.is-mobile body.modern-theme .hub-date-val{font-size:13.5px;line-height:1.15}
+html.is-mobile body.modern-theme .hub-date-next{font-size:12.5px;line-height:1.1}
+html.is-mobile body.modern-theme .hub-back-btn{min-height:30px;padding:4px 10px;font-size:14px}
+html.is-mobile body.modern-theme .cm3-context span:first-child{font-size:15px}
+html.is-mobile .hm-main > .hub-view:not(.hidden){overflow:hidden!important;display:flex!important;flex-direction:column}
+html.is-mobile .hub-view > .panel{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;margin:0!important;overflow:hidden}
+html.is-mobile .hub-view > .panel > .panel-head{padding:4px 10px!important;min-height:0!important;gap:8px}
+html.is-mobile .hub-view > .panel > .panel-head h2,html.is-mobile .hub-view > .panel > .panel-head .eyebrow{display:none!important}
+html.is-mobile .hub-view > .panel > .panel-head:not(:has(button)){display:none!important}
+html.is-mobile .hub-view > .panel > .panel-body{flex:1 1 auto;min-height:0;overflow:hidden;padding:6px 10px!important}
+html.is-mobile .subtabs-bar,html.is-mobile .mercado-subtabs{flex:none;gap:2px!important;padding:0!important;margin:0 0 4px!important;flex-wrap:wrap!important;overflow:hidden}
+html.is-mobile .subtabs-bar > *,html.is-mobile .mercado-subtabs > *{padding:6px 10px!important;min-height:0!important;font-size:13.5px!important;white-space:nowrap;line-height:1.2}
+
+/* ---- Tira de páginas (separadores internos) ---- */
+.hm-pg{display:flex;gap:4px;flex:none;margin:0 0 5px}
+.hm-pg button{flex:1 1 0;padding:5px 8px;min-height:0;font:600 13.5px/1.2 inherit;font-family:inherit;color:var(--text-muted,#9aa6b8);background:rgba(255,255,255,.04);border:1px solid var(--glass-border,rgba(255,255,255,.1));border-radius:8px;cursor:pointer}
+.hm-pg button.on{color:var(--text,#fff);background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.28)}
+.hm-pg + *{flex:1 1 0;min-height:0;overflow:hidden}
+
+/* ---- Resumo do clube: 3 páginas (Jogo · Mundo · Clube) ---- */
+html.is-mobile #viewClube .panel-body{display:flex;flex-direction:column}
+html.is-mobile #resumoDash{zoom:1!important}
+html.is-mobile #resumoDash .rs2{display:flex;flex-direction:column;gap:6px;height:100%}
+html.is-mobile #resumoDash .rs2-hero{padding:6px 10px!important;margin:0!important}
+html.is-mobile #resumoDash .rs2-vs{display:grid;grid-template-columns:1fr 1.3fr 1fr;align-items:center;gap:6px;min-height:0!important;padding:0!important}
+html.is-mobile #resumoDash .rs2-team{gap:2px;padding:0!important}
+html.is-mobile #resumoDash .rs2-crest{width:34px!important;height:34px!important}
+html.is-mobile #resumoDash .rs2-crest img{width:30px!important;height:30px!important}
+html.is-mobile #resumoDash .rs2-mid{gap:1px;padding:0!important}
+html.is-mobile #resumoDash .rs2-comps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+html.is-mobile #resumoDash .rs-comp{padding:6px 8px!important;min-height:0!important;height:auto!important;overflow:hidden}
+html.is-mobile #resumoDash .rs2-bottom{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+/* botão "Ver ficha completa" ao lado da tira de páginas, sem linha própria */
+html.is-mobile #viewClube .panel{position:relative}
+html.is-mobile #viewClube .panel > .panel-head{position:absolute;right:10px;top:6px;z-index:3;padding:0!important;display:block!important;background:none!important;border:0!important}
+html.is-mobile #viewClube .panel > .panel-head .btn{min-height:30px;padding:4px 12px;font-size:13.5px}
+html.is-mobile #viewClube .hm-pg{padding-right:150px}
+html.is-mobile #resumoDash .rs2-comps{grid-template-columns:repeat(5,minmax(0,1fr));align-content:start}
+html.is-mobile #resumoDash .rs-comp{font-size:13.5px}
+html.is-mobile #resumoDash .rs2-bottom{grid-template-columns:1fr 1fr 1.25fr}
+html.is-mobile #resumoDash .rs2-bottom .rs-card{padding:8px 10px!important;min-height:0}
+html.is-mobile #resumoDash .rs-adeptos .btn,html.is-mobile #resumoDash .rs-adeptos button{min-height:30px!important;padding:4px 8px!important;font-size:13px}
+
+/* ---- Paginação automática ---- */
+.hm-off{display:none!important}
+.hm-autohost{overflow-y:auto!important;overflow-x:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.hm-autohost::-webkit-scrollbar{display:none}
+.hm-pg:has(+ .hidden),.hm-pg:has(+ .subtab-pane:not(.active)){display:none}
+html.is-mobile #directionContent,html.is-mobile #taticasContent{display:flex;flex-direction:column;flex:1 1 0;min-height:0}
+html.is-mobile #viewFinancas .subtab-pane.active,html.is-mobile #directionContent .subtab-pane.active,html.is-mobile #taticasContent .subtab-pane.active{flex:1 1 0;min-height:0}
+html.is-mobile #viewFinancas .panel-body,html.is-mobile #viewDirecao .panel-body,html.is-mobile #viewTaticas .panel-body{display:flex;flex-direction:column}
+
+/* ---- Tácticas · Sistema: sistemas e indicadores numa linha; campo + banco à esquerda, lista à direita ---- */
+html.is-mobile #taticasContent .subtab-pane[data-pane="sistema"].active{display:flex;flex-direction:column;overflow:hidden!important}
+html.is-mobile #tacPista{display:flex;flex-direction:column;height:100%;min-height:0;gap:4px;--tks:.52}
+html.is-mobile #tacPista .tp-top{flex:none;display:flex;align-items:center;gap:6px 10px;margin:0!important;flex-wrap:nowrap}
+html.is-mobile #tacPista .tp-top .tactic-btn{padding:3px 10px!important;font-size:16px!important;line-height:1.05}
+html.is-mobile #tacPista .tp-top .tactic-btn small{font-size:12.5px!important;margin-top:0}
+html.is-mobile #tacPista .tp-kpis{margin-left:auto;gap:6px;flex-wrap:nowrap}
+html.is-mobile #tacPista .tp-kpi{padding:3px 8px!important;min-width:0;line-height:1.1}
+html.is-mobile #tacPista .tp-kpi b{font-size:17px!important;line-height:1.1}
+html.is-mobile #tacPista .tp-kpi span{font-size:12.5px!important;letter-spacing:0;white-space:normal}
+html.is-mobile #tacPista .tp-main{flex:1 1 0;min-height:0;display:grid;grid-template-columns:minmax(0,292px) minmax(0,1fr)!important;grid-template-rows:auto minmax(0,1fr);gap:4px 10px;overflow:hidden;align-items:start}
+html.is-mobile #tacPista .tp-left,html.is-mobile #tacPista .tp-right{display:contents}
+html.is-mobile #tacPista .tp-rink{grid-column:1;grid-row:1;width:100%!important;height:auto!important;margin:0!important}
+html.is-mobile #tacPista .tp-legend{display:none!important}
+html.is-mobile #tacPista .tp-legend .tp-dir{display:none}
+html.is-mobile #tacPista .tp-left > .tp-sec{display:none}
+html.is-mobile #tacPista .tp-bench{grid-column:1;grid-row:2;min-height:0;align-self:start}
+html.is-mobile #tacPista .tp-right > .tp-sec-head{grid-column:2;grid-row:1;margin:0!important;align-self:start;z-index:1}
+html.is-mobile #tacPista .tp-list{grid-column:2;grid-row:1 / span 3;margin-top:22px;min-height:0;max-height:100%;overflow-y:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+html.is-mobile #tacPista .tp-list::-webkit-scrollbar{display:none}
+html.is-mobile #tacPista .tp-foot{display:none}
+html.is-mobile #tacPista .tp-bench{display:grid!important;grid-template-columns:1fr 1fr;gap:3px 6px;padding:0;align-content:start}
+html.is-mobile #tacPista .tp-bench > *{padding:2px 4px!important;font-size:12.5px!important;min-height:0!important;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.is-mobile #tacPista .tp-bench > * .tp-dot{min-width:18px;min-height:18px;width:18px;height:18px;font-size:12px!important}
+
+/* ---- Plantel: separadores + filtros numa linha, ambiente numa linha, tabela a deslizar dentro da caixa ---- */
+html.is-mobile #viewPlantel > .panel{display:grid!important;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);gap:4px 8px;padding:6px 8px 0}
+html.is-mobile #viewPlantel #plantelTeamSwitch{grid-column:1;grid-row:1;margin:0!important;gap:3px!important;width:auto!important}
+html.is-mobile #viewPlantel #plantelTeamSwitch .tactic-btn{padding:5px 14px!important;font-size:14px!important;min-height:0!important;flex:none}
+html.is-mobile #viewPlantel .cm3-toolbar{grid-column:2;grid-row:1;margin:0!important;padding:0!important;gap:6px!important;flex-wrap:nowrap;overflow:hidden;min-height:0!important;height:auto!important}
+html.is-mobile #viewPlantel .cm3-toolbar > *{font-size:13px!important;padding:4px 10px!important;min-height:0!important;height:auto!important;white-space:nowrap}
+html.is-mobile #viewPlantel .cm3-toolbar > :nth-child(2){display:none}
+html.is-mobile #viewPlantel #balnearioPanel{grid-column:1 / -1;grid-row:2;display:flex!important;align-items:center;gap:10px;padding:4px 10px!important;margin:0!important;flex-wrap:nowrap;overflow:hidden}
+html.is-mobile #viewPlantel #balnearioPanel .bal-head{margin:0!important;flex:none}
+html.is-mobile #viewPlantel #balnearioPanel .bal-text,html.is-mobile #viewPlantel #balnearioPanel .bal-chips{display:none!important}
+html.is-mobile #viewPlantel #balnearioPanel .bal-actions{margin:0 0 0 auto!important;padding:0!important;display:flex;gap:6px;flex-wrap:nowrap;align-items:center}
+html.is-mobile #viewPlantel #balnearioPanel .bal-cap{font-size:13px;white-space:nowrap}
+html.is-mobile #viewPlantel #balnearioPanel .btn{min-height:30px!important;padding:3px 10px!important;font-size:13px!important}
+html.is-mobile #viewPlantel > .panel > .panel-body{grid-column:1 / -1;grid-row:3;overflow-y:auto!important;padding:0!important;scrollbar-width:none}
+html.is-mobile #viewPlantel > .panel > .panel-body::-webkit-scrollbar{display:none}
+html.is-mobile #viewPlantel .panel-body .helptext{display:none}
+html.is-mobile #viewPlantel table.roster thead th{position:sticky;top:0;z-index:2;background:#111b34}
+html.is-mobile #viewPlantel table.roster td{padding-top:3px;padding-bottom:3px}
+
+/* ---- Listas e quadros que deslizam DENTRO da sua caixa (nunca a página) ---- */
+html.is-mobile #viewNoticias > .panel > .panel-body{overflow:hidden!important;padding:0!important;display:flex;flex-direction:column}
+html.is-mobile #viewNoticias #newsList{flex:1 1 0;min-height:0;display:flex;flex-direction:column}
+html.is-mobile #viewNoticias .inbox-toolbar{flex:none;padding:0 0 4px!important;margin:0!important;min-height:0!important;justify-content:flex-end}
+html.is-mobile #viewNoticias .inbox-toolbar select{min-height:30px;padding:2px 10px;font-size:14px}
+html.is-mobile #viewNoticias .email-app{flex:1 1 0;min-height:0;height:auto!important}
+html.is-mobile #viewNoticias .email-list-pane,html.is-mobile #viewNoticias .email-reading-pane{min-height:0;overflow-y:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+html.is-mobile #viewNoticias .email-list-pane::-webkit-scrollbar,html.is-mobile #viewNoticias .email-reading-pane::-webkit-scrollbar{display:none}
+html.is-mobile #viewHistorico > .panel > .panel-body,html.is-mobile #viewMercado > .panel > .panel-body{overflow-y:auto!important;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+html.is-mobile #viewHistorico > .panel > .panel-body::-webkit-scrollbar,html.is-mobile #viewMercado > .panel > .panel-body::-webkit-scrollbar{display:none}
+
+/* ---- Mercado: chips numa linha, separadores colados ao topo ---- */
+html.is-mobile #viewMercado .cm3-toolbar{flex:none;padding:0 0 2px!important;margin:0!important;gap:6px!important;min-height:0!important;height:auto!important}
+html.is-mobile #viewMercado .cm3-toolbar > *{font-size:13px!important;padding:3px 10px!important;min-height:0!important;height:auto!important}
+html.is-mobile #viewMercado #mercadoSubtabs{position:sticky;top:0;z-index:3;background:#111b34;padding:2px 0 4px!important;margin:0!important}
+html.is-mobile #viewMercado > .panel{padding-top:4px}
+
+/* ---- Competições: filtros numa linha, separadores numa linha, tabelas a deslizar ---- */
+html.is-mobile #viewCompeticoes > .panel{display:flex!important;flex-direction:column;padding:6px 8px 0;min-height:0}
+html.is-mobile #viewCompeticoes .competition-view-toolbar{flex:none;display:flex;flex-wrap:nowrap;align-items:center;gap:6px;margin:0 0 4px!important;padding:0!important}
+html.is-mobile #viewCompeticoes .competition-view-toolbar label{display:none}
+html.is-mobile #viewCompeticoes .competition-view-toolbar select{min-height:32px;padding:2px 8px;font-size:14px;max-width:none}
+html.is-mobile #viewCompeticoes #competitionViewCountrySelect{flex:0 0 118px}
+html.is-mobile #viewCompeticoes #competitionViewSelect{flex:1 1 0;min-width:0}
+html.is-mobile #viewCompeticoes #competitionViewLogo{width:26px;height:26px}
+html.is-mobile #viewCompeticoes #competitionViewMeta{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:0 1 190px}
+html.is-mobile #viewCompeticoes .tabs{flex:none;display:flex;flex-wrap:nowrap;gap:2px;margin:0 0 4px!important;padding:0!important;overflow:hidden}
+html.is-mobile #viewCompeticoes .tab-btn{flex:1 1 auto;padding:5px 8px!important;min-height:0!important;font-size:13.5px!important;white-space:nowrap}
+html.is-mobile #viewCompeticoes .tab-content.active{flex:1 1 0;min-height:0;overflow-y:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+html.is-mobile #viewCompeticoes .tab-content.active::-webkit-scrollbar{display:none}
+html.is-mobile #viewCompeticoes table thead th{position:sticky;top:0;z-index:2;background:#111b34}
+html.is-mobile #viewCompeticoes table td,html.is-mobile #viewCompeticoes table th{padding-top:3px;padding-bottom:3px}
+
+/* ---- Calendário: mês à esquerda, legenda e jogos de preparação à direita ---- */
+html.is-mobile #viewCalendario > .panel{display:flex!important;flex-direction:column;padding:6px 8px 0}
+html.is-mobile #calendarioTabs{flex:none;margin:0 0 4px!important;gap:3px!important}
+html.is-mobile #calendarioTabs .tactic-btn{padding:5px 12px!important;font-size:14px!important;min-height:0!important;flex:1 1 0}
+html.is-mobile #viewCalendario > .panel > .panel-body{flex:1 1 0;min-height:0;padding:0!important;overflow:hidden}
+html.is-mobile #calendarioBody{display:flex;flex-flow:column wrap;align-content:flex-start;gap:4px 12px;height:100%;overflow:hidden}
+html.is-mobile #calendarioBody > *{width:calc(40% - 6px);flex:none;min-height:0;margin:0!important}
+html.is-mobile #calendarioBody > .cal-topo{width:calc(60% - 6px);height:34px;padding:0;gap:6px}
+html.is-mobile #calendarioBody > .cal-topo .btn{min-height:30px;padding:2px 12px}
+html.is-mobile #calendarioBody > .calgrid{width:calc(60% - 6px);height:calc(100% - 38px);gap:3px;grid-auto-rows:minmax(0,1fr);grid-template-rows:16px repeat(6,minmax(0,1fr))}
+html.is-mobile #calendarioBody .calgrid-h{font-size:12.5px!important;padding:0!important}
+html.is-mobile #calendarioBody .calcell{min-height:0!important;height:auto!important;padding:1px 3px!important;overflow:hidden;font-size:12.5px!important}
+html.is-mobile #calendarioBody .calcell .calnum{font-size:12.5px!important}
+html.is-mobile #calendarioBody .cal-legenda{display:flex;flex-wrap:wrap;gap:3px 6px}
+html.is-mobile #calendarioBody > .eyebrow,html.is-mobile #calendarioBody > .section-label{margin-top:4px!important}
+
+@media (max-width:760px){
+  html.is-mobile #tacPista{--tks:.44}
+  html.is-mobile #tacPista .tp-main{grid-template-columns:minmax(0,38%) minmax(0,1fr)!important}
+  html.is-mobile #tacPista .tp-top .tactic-btn{padding:3px 6px!important;font-size:15px!important}
+  html.is-mobile #tacPista .tp-kpi{padding:3px 5px!important}
+}
+@media (max-width:760px){
+  html.is-mobile #tacPista .tp-top .tactic-btn small{display:none}
+  html.is-mobile #tacPista .tp-main{grid-template-columns:minmax(0,34%) minmax(0,1fr)!important}
+  html.is-mobile #tacPista .tp-kpi span{font-size:12px!important}
+  html.is-mobile #viewPlantel table.roster td,html.is-mobile #viewPlantel table.roster th{padding-left:4px;padding-right:4px}
+  html.is-mobile #viewPlantel table.roster .playername-btn{white-space:nowrap}
+  html.is-mobile #viewPlantel table.roster td:nth-child(3){white-space:nowrap}
+}
+@media (max-width:760px){
+  html.is-mobile #tacPista .tp-cond{display:none}
+  html.is-mobile #tacPista .tp-pb{min-width:0!important;padding:2px 6px!important}
+  html.is-mobile #tacPista .tp-row{gap:6px!important}
+  html.is-mobile #tacPista .tp-pn{min-width:0;flex:1 1 auto}
+  html.is-mobile #tacPista .tp-pn .playername-btn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;display:block}
+  html.is-mobile #viewPlantel table.roster th:nth-child(n+8),html.is-mobile #viewPlantel table.roster td:nth-child(n+8){display:none}
+}
+@media (max-width:760px){
+  html.is-mobile #tacPista .tp-row{display:grid!important;grid-template-columns:22px minmax(0,1fr) 62px 28px 108px!important;align-items:center}
+  html.is-mobile #tacPista .tp-pb{font-size:12.5px!important;text-align:center}
+}
+
+/* Rede de segurança: ecrãs com conteúdo mais alto (Staff, Carreira, fichas...) deslizam dentro da moldura */
+html.is-mobile .hub-view > .panel > .panel-body{overflow-y:auto!important;overflow-x:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+html.is-mobile .hub-view > .panel > .panel-body::-webkit-scrollbar{display:none}
+
+/* =====================================================================================================
+   ESTRUTURA NOVA (Modo simples): barra lateral com 5 destinos, cabeçalho com "Continuar", tira de opções,
+   ecrã "Hoje" e táticas em 3 botões. No Modo completo nada disto aparece.
+   ===================================================================================================== */
+#hmRail,#hmHead,#hmSeg,#hmHoje,#hmPresets{display:none}
+html.hm-lite.is-mobile body.modern-theme .hm-main{
+  grid-template-columns:68px minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);
+  column-gap:8px;row-gap:4px;align-items:stretch;
+}
+html.hm-lite.is-mobile body.modern-theme .topbar,html.hm-lite.is-mobile body.modern-theme .hub-bar{display:none!important}
+html.hm-lite.is-mobile body.modern-theme .hm-main > .hub-view:not(.hidden){grid-column:2;grid-row:3}
+html.hm-lite body.match-view-active #hmRail,html.hm-lite body.match-view-active #hmHead,html.hm-lite body.match-view-active #hmSeg{display:none!important}
+
+html.hm-lite #hmRail{grid-column:1;grid-row:1 / -1;display:flex;flex-direction:column;gap:4px;min-height:0}
+#hmRail button{flex:1 1 0;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:2px;
+  font-family:inherit;color:var(--text-muted,#9aa6b8);background:rgba(255,255,255,.04);border:1px solid var(--glass-border,rgba(255,255,255,.1));border-radius:12px;cursor:pointer;touch-action:manipulation}
+#hmRail button i{font-style:normal;font-size:22px;line-height:1}
+#hmRail button span{font-size:12.5px;font-weight:700;line-height:1.1;color:var(--text,#fff);opacity:.85}
+#hmRail button.on{color:var(--text,#fff);background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.34);box-shadow:inset 3px 0 0 var(--accent-strong,#2ed39b)}
+
+html.hm-lite #hmHead{grid-column:2;grid-row:1;display:flex;align-items:center;gap:8px;min-width:0;min-height:38px}
+#hmHead button{font-family:inherit;touch-action:manipulation;cursor:pointer}
+#hmMenu,#hmBack{flex:none;width:38px;height:36px;font-size:19px;line-height:1;color:var(--text,#fff);background:var(--glass-2,rgba(255,255,255,.08));border:1px solid var(--glass-border,rgba(255,255,255,.14));border-radius:10px;padding:0}
+#hmTitle{flex:1 1 auto;min-width:0;font-size:16.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hmData{flex:none;font-size:14px;color:var(--text-muted,#9aa6b8);white-space:nowrap}
+#hmGo{flex:none;height:36px;padding:0 16px;font-size:15.5px;font-weight:800;color:#06251a;background:var(--accent-strong,#2ed39b);border:0;border-radius:10px;white-space:nowrap;max-width:46%;overflow:hidden;text-overflow:ellipsis}
+#hmGo:disabled,#hmGoBig:disabled{opacity:.5}
+html.hm-lite[data-hm-tab="hoje"] #hmGo{display:none}
+html.hm-lite[data-hm-tab="hoje"] #hmTitle{font-size:16.5px}
+
+html.hm-lite #hmSeg{grid-column:2;grid-row:2;display:flex;gap:4px;align-items:center;min-width:0;overflow:hidden}
+html.hm-lite #hmSeg:empty{display:none}
+html.hm-lite #hmSeg > button{flex:1 1 0;min-width:0;padding:6px 6px;font-weight:700;font-size:14px;line-height:1.15;font-family:inherit;color:var(--text-muted,#9aa6b8);background:rgba(255,255,255,.05);border:1px solid var(--glass-border,rgba(255,255,255,.1));border-radius:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;touch-action:manipulation}
+#hmSeg > button.on{color:var(--text,#fff);background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.34)}
+#hmSegX{flex:none;display:flex;gap:4px}
+html.hm-lite #hmSegX button{padding:6px 10px;font-weight:800;font-size:14px;line-height:1.15;font-family:inherit;color:#06251a;background:var(--accent-strong,#2ed39b);border:0;border-radius:9px;white-space:nowrap}
+#hmSegX #hmPre{color:var(--text,#fff);background:rgba(255,255,255,.14)}
+
+/* a tira de opções própria substitui as do jogo */
+html.hm-lite #mercadoSubtabs,html.hm-lite #viewCompeticoes .tabs,html.hm-lite #viewTaticas .subtabs-bar,
+html.hm-lite #viewClube .hm-pg,html.hm-lite #viewClube .panel-head{display:none!important}
+html.hm-lite #viewClube #resumoDash{display:none!important}
+html.hm-lite #viewClube > .panel,html.hm-lite #viewClube .panel-body{overflow:hidden}
+
+/* ---- Hoje ---- */
+html.hm-lite #hmHoje{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:10px;flex:1 1 auto;min-height:0}
+.hm-h-left,.hm-h-right{display:flex;flex-direction:column;gap:8px;min-width:0;min-height:0}
+.hm-h-poster{flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;padding:8px 6px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid var(--glass-border,rgba(255,255,255,.1));overflow:hidden}
+.hm-h-poster .rs2-vs{width:100%;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:4px}
+.hm-h-poster .rs2-team b{font-size:16px}
+.hm-h-poster .rs2-team .rs2-forma{display:none}
+.hm-h-poster .rs2-mid{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;max-width:210px}
+.hm-h-poster .rs2-vs-t{font-size:22px}
+.hm-h-poster .rs2-comp-nome{font-size:13.5px;line-height:1.2}
+.hm-h-poster .rs2-data,.hm-h-poster .rs2-mid > *{font-size:13.5px;line-height:1.25}
+.hm-h-poster img{max-height:56px;width:auto}
+.hm-h-poster .rs2-prova-logo{max-height:24px}
+.hm-h-chips{display:flex;gap:6px;flex:none}
+.hm-chip{flex:1 1 0;min-width:0;padding:5px 8px;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid var(--glass-border,rgba(255,255,255,.1));display:flex;flex-direction:column;gap:1px}
+.hm-chip span{font-size:12.5px;color:var(--text-muted,#9aa6b8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hm-chip b{font-size:14.5px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.hm-lite .hm-h-go{flex:none;height:58px;font-weight:800;font-size:21px;line-height:1;font-family:inherit;color:#06251a;background:var(--accent-strong,#2ed39b);border:0;border-radius:14px;cursor:pointer;touch-action:manipulation;box-shadow:0 3px 14px rgba(46,211,155,.3)}
+.hm-h-fim{flex:none;padding:8px;font-weight:700;font-size:14.5px;line-height:1.2;font-family:inherit;color:var(--text,#fff);background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.28);border-radius:10px;cursor:pointer}
+.hm-h-tit{flex:none;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--text-muted,#9aa6b8)}
+.hm-h-list{flex:1 1 auto;min-height:0;overflow-y:auto;scrollbar-width:none;display:flex;flex-direction:column;gap:5px}
+.hm-h-list::-webkit-scrollbar{display:none}
+.hm-h-row{flex:none;display:flex;align-items:center;gap:8px;min-height:44px;padding:5px 10px;text-align:left;font-family:inherit;color:var(--text,#fff);background:rgba(255,255,255,.06);border:1px solid var(--glass-border,rgba(255,255,255,.1));border-radius:11px;cursor:pointer;touch-action:manipulation}
+.hm-h-row i{font-style:normal;font-size:18px;flex:none}
+.hm-h-row span{flex:1 1 auto;min-width:0;display:flex;flex-direction:column}
+.hm-h-row b{font-size:14.5px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hm-h-row small{font-size:13px;color:var(--text-muted,#9aa6b8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hm-h-row em{font-style:normal;font-size:20px;color:var(--text-muted,#9aa6b8);flex:none}
+
+/* ---- Táticas em 3 botões ---- */
+html.hm-lite #viewTaticas.hm-tat-presets > .panel{display:none!important}
+html.hm-lite #viewTaticas.hm-tat-presets #hmPresets{display:flex;flex-direction:column;gap:10px;flex:1 1 auto;min-height:0;justify-content:center}
+.hm-p-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;flex:none}
+.hm-p-card{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:8px;padding:10px 8px;min-height:62px;text-align:center;font-family:inherit;color:var(--text,#fff);background:rgba(255,255,255,.06);border:2px solid var(--glass-border,rgba(255,255,255,.12));border-radius:16px;cursor:pointer;touch-action:manipulation}
+.hm-p-card i{font-style:normal;font-size:26px;line-height:1}
+.hm-p-card b{font-size:18px}
+.hm-p-card span{font-size:13.5px;line-height:1.25;color:var(--text-muted,#9aa6b8)}
+.hm-p-card.on{border-color:var(--accent-strong,#2ed39b);background:rgba(46,211,155,.14)}
+.hm-p-row{display:flex;align-items:center;gap:10px;flex:none;flex-wrap:wrap}
+.hm-p-atual{flex:1 1 auto;min-width:0;font-size:14px;color:var(--text-muted,#9aa6b8)}
+.hm-p-atual b{color:var(--text,#fff)}
+.hm-p-sis{display:flex;gap:4px}
+.hm-p-sis button,.hm-p-fino{padding:8px 12px;min-height:38px;font-weight:700;font-size:14.5px;line-height:1;font-family:inherit;color:var(--text,#fff);background:rgba(255,255,255,.08);border:1px solid var(--glass-border,rgba(255,255,255,.14));border-radius:9px;cursor:pointer}
+.hm-p-sis button.on{background:rgba(255,255,255,.2);border-color:rgba(255,255,255,.4)}
+
+html.hm-lite #verFichaCompletaBtn{display:none!important}
+
+/* ---- Equipa › 5 inicial: menos indicadores, nomes inteiros (a barra lateral ocupa 76 px) ---- */
+html.hm-lite #tacPista .tp-kpis{display:none!important}
+html.hm-lite #tacPista .tp-top{display:block}
+html.hm-lite #tacPista .tp-main{grid-template-columns:minmax(0,34%) minmax(0,1fr)!important}
+html.hm-lite #tacPista .tp-cond{display:none}
+html.hm-lite #tacPista .tp-row{display:grid!important;grid-template-columns:22px minmax(0,1fr) 62px 28px 108px!important;gap:6px!important;align-items:center}
+/* ---- Equipa › Plantel: sem painel de ambiente nem filtros extra ---- */
+html.hm-lite #viewPlantel #balnearioPanel,html.hm-lite #viewPlantel .cm3-toolbar{display:none!important}
+html.hm-lite #viewPlantel table.roster th:nth-child(8),html.hm-lite #viewPlantel table.roster td:nth-child(8){display:none}
+html.hm-lite #viewFinancas .cm3-toolbar{display:none!important}
+
+/* ---- Telemóveis mais pequenos (≤ 700 px de largura): Hoje e filtros compactos ---- */
+html.is-mobile #viewCompeticoes .competition-view-toolbar{flex-direction:row!important;align-items:center!important}
+html.is-mobile #viewCompeticoes .competition-view-toolbar select{height:auto!important;width:auto}
+@media (max-width:700px){
+  html.hm-lite #hmHoje{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:8px}
+  html.hm-lite .hm-h-poster .rs2-mid .rs2-data{display:none}
+  html.hm-lite .hm-h-poster .rs2-mid .rs2-comp-nome{font-size:13px}
+  html.hm-lite .hm-h-poster .rs2-vs{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) minmax(0,1fr)}
+  html.hm-lite .hm-h-poster .rs2-team{overflow:hidden}
+  html.hm-lite .hm-h-poster .rs2-team b{font-size:13px;overflow-wrap:anywhere}
+  html.hm-lite .hm-h-poster img{max-height:44px}
+  html.hm-lite .hm-h-go{height:50px;font-size:19px}
+  html.hm-lite .hm-chip b{font-size:13.5px}
+  html.hm-lite #hmGo{padding:0 12px}
+  html.hm-lite #hmData{display:none}
+  html.hm-lite #hmSeg > button{padding:6px 3px;font-size:13px}
+}
+
+/* ---- Prender a página ao ecrã (como numa app): sem deslizar, sem inflar letras, sem zoom por toque ---- */
+html.is-mobile{-webkit-text-size-adjust:100%;text-size-adjust:100%;overscroll-behavior:none;touch-action:pan-x pan-y}
+html.is-mobile body{position:fixed;top:0;left:0;right:0;bottom:0;width:100%;overflow:hidden;overscroll-behavior:none}
+
+/* ---- Modo simples: tira de páginas só com números; abas numa linha que desliza ---- */
+html.hm-lite .hm-pg.hm-auto{justify-content:center;gap:6px}
+html.hm-lite .hm-pg.hm-auto button{flex:0 0 auto;min-width:40px;padding:3px 10px;font-size:14px}
+html.hm-lite.is-mobile .subtabs-bar{flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+html.hm-lite.is-mobile .subtabs-bar::-webkit-scrollbar{display:none}
+html.hm-lite.is-mobile .subtabs-bar > *{flex:0 0 auto}
+
+/* ---- Dieta de texto (Modo simples) ---- */
+html.hm-lite .hm-long:not(.hm-open){display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:1;line-clamp:1;overflow:hidden;cursor:pointer}
+html.hm-lite .hm-long.hm-open{cursor:pointer}
+html.hm-lite .ps-sub,html.hm-lite .footer-note,html.hm-lite .tp-legend{display:none!important}
+html.hm-lite .ps-opt li:nth-child(n+3){display:none}
+
+/* ---- Dieta de texto, 2.ª passagem: só o essencial (Modo simples) ---- */
+html.hm-lite .ps-hint,
+html.hm-lite .graf-dica,
+html.hm-lite .finance-tip span,
+html.hm-lite .ps-nostage-btn .ps-meta,
+html.hm-lite .ps-nostage-btn ul{display:none!important}
+html.hm-lite .ps-opt .ps-meta{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.hm-lite .ps-opt ul li:nth-child(n+2){display:none}
+html.hm-lite .ps-opt{padding:8px 10px;min-height:0}
+html.hm-lite .ps-opt h4{font-size:15px;margin:0 0 2px;line-height:1.15}
+html.hm-lite .finance-tip{padding:6px 10px}
+html.hm-lite .finance-tip b{display:block;font-size:14px;line-height:1.25}
+
+/* ---- Simplificar Direção e Finanças (Modo simples, 0.3.3) ---- */
+/* Direção: sem "Saúde financeira" (está nas Finanças), sem orçamento anual nem histórico de avaliações */
+html.hm-lite #viewDirecao .subtabs-bar [data-subtab="disciplina"]{display:none!important}
+html.hm-lite #viewDirecao .subtab-pane[data-pane="direcao"] > :nth-child(-n+2),
+html.hm-lite #viewDirecao .subtab-pane[data-pane="direcao"] > :nth-last-child(-n+4){display:none!important}
+html.hm-lite #viewDirecao .fixture-row .helptext.hm-long{display:none!important}
+/* Finanças: 5 números a caber, sem gráficos nem tabelas de composição, só os números essenciais */
+html.hm-lite #financeSummary .stat-row-5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+html.hm-lite #financeSummary .stat-mini{padding:6px 8px;min-width:0}
+html.hm-lite #financeSummary .stat-mini .eyebrow{font-size:12.5px;letter-spacing:0;line-height:1.15}
+html.hm-lite #financeSummary .stat-mini-money{font-size:17px;white-space:nowrap}
+html.hm-lite #viewFinancas .subtab-pane[data-pane="resumo"] > .eyebrow,
+html.hm-lite #financeProjection .finance-dashboard-grid,
+html.hm-lite #financeProjection > .helptext,
+html.hm-lite #financeProjection .pm-postmatch-grid > :nth-child(n+6),
+html.hm-lite #financeProjection .pm-postmatch-grid > :nth-child(3),
+html.hm-lite #financeProjection .pm-postmatch-grid > :nth-child(4){display:none!important}
+/* o corte a 1 linha não deixa a 2.ª linha espreitar pelo preenchimento de baixo */
+html.hm-lite .hm-long:not(.hm-open){padding-bottom:0!important}
+html.hm-lite .hm-long.hm-off,html.hm-lite .hm-long:not(.hm-open).hm-off{display:none!important}
+/* Finanças (Modo simples): números e botões compactos para caberem numa página */
+html.hm-lite #financeProjection .pm-postmatch-grid{gap:6px;margin-bottom:6px}
+html.hm-lite #financeProjection .pm-postmatch-grid > div{padding:5px 8px;font-size:13px;line-height:1.2}
+html.hm-lite #financeProjection .pm-postmatch-grid > div b{font-size:13px}
+html.hm-lite #financeActions{margin-top:6px!important;gap:6px!important}
+html.hm-lite #financeActions .btn{padding:7px 12px;font-size:14px;min-height:0}
+
+/* ---- Jogo ao vivo (Modo simples, 0.3.4): menos texto, linhas curtas ---- */
+/* Táticas: só Sistema, Mentalidade e Pressão (Defesa e Transição ficam no Modo completo), rótulo por cima dos botões */
+html.hm-lite .lt-hint{display:none!important}
+html.hm-lite #viewJogo .lt-grid{grid-template-columns:minmax(0,216px) minmax(0,1fr)!important;gap:8px!important}
+html.hm-lite #viewJogo .lt-actions{display:flex;flex-direction:column;gap:5px;margin-top:4px}
+html.hm-lite #viewJogo .lt-actions .btn{padding:6px 8px!important;min-height:0!important;font-size:13px!important;line-height:1.15}
+html.hm-lite #viewJogo .lt-opts .lt-group:nth-of-type(n+4){display:none!important}
+html.hm-lite #viewJogo .lt-opts .lt-group{grid-template-columns:minmax(0,1fr)!important;margin:0 0 4px;padding:2px 0;border:0}
+html.hm-lite #viewJogo .lt-label{font-size:12.5px;letter-spacing:.04em;margin:0 0 2px;white-space:nowrap}
+html.hm-lite #viewJogo .lt-opts .tactic-btn,html.hm-lite body.modern-theme #viewJogo .lt-group .tactic-btn{padding:6px 1px!important;min-height:34px;font-size:13px!important;line-height:1.1;white-space:nowrap;letter-spacing:-.01em}
+html.hm-lite #viewJogo .lt-head small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Jogadores: as duas equipas lado a lado (casa | fora), só quem está em pista, uma linha por jogador (o banco e as substituições estão em Táticas) */
+html.hm-lite #pistaBancoPanel{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+html.hm-lite #pistaListMine + .eyebrow,html.hm-lite #pistaListOpp + .eyebrow,
+html.hm-lite #bancoListMine,html.hm-lite #bancoListOpp{display:none!important}
+html.hm-lite #pistaBancoPanel .live-team-title{font-size:14px!important;line-height:1.2;margin:0 0 3px!important;padding:3px 6px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.hm-lite #pistaBancoPanel .live-player-row{grid-template-columns:56px minmax(0,1fr) 30px!important;gap:4px!important}
+html.hm-lite #pistaBancoPanel .live-team-title + .eyebrow{display:none!important}
+html.hm-lite #pistaBancoPanel .live-player-row .pos-badge{font-size:11px!important;padding:2px 2px!important;letter-spacing:-.02em;text-align:center;overflow:hidden}
+html.hm-lite #pistaBancoPanel .live-player-row .live-cards{display:none}
+html.hm-lite #pistaBancoPanel .live-player-row .fit-label{display:none}
+html.hm-lite #pistaBancoPanel .live-player-row .live-rating{grid-column:3!important}
+html.hm-lite #viewJogo .live-player-row{display:grid;grid-template-columns:68px minmax(0,1fr) 26px 52px 44px;align-items:center;gap:6px;padding:3px 6px;min-height:0}
+html.hm-lite #viewJogo .live-player-row .live-player-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+html.hm-lite #viewJogo .live-player-row .pos-badge{grid-column:1;font-size:12.5px;white-space:nowrap}
+html.hm-lite #viewJogo .live-player-row .live-cards{grid-column:3}
+html.hm-lite #viewJogo .live-player-row .fit-label{grid-column:4;text-align:right}
+html.hm-lite #viewJogo .live-player-row .live-rating{grid-column:5;text-align:right}
+html.hm-lite #viewJogo .live-player-row .ovr-mini,
+html.hm-lite #viewJogo .live-player-row .live-marks{display:none}
+html.hm-lite #viewJogo .live-player-row .fit-label,
+html.hm-lite #viewJogo .live-player-row .live-rating{font-size:13px;white-space:nowrap}
+/* Estatísticas: só o essencial (remates, enquadrados, golos, faltas, cartões) */
+html.hm-lite #matchTeamStats .classic-match-stats tbody tr:nth-child(3),
+html.hm-lite #matchTeamStats .classic-match-stats tbody tr:nth-child(4),
+html.hm-lite #matchTeamStats .classic-match-stats tbody tr:nth-child(6),
+html.hm-lite #matchTeamStats .classic-match-stats tbody tr:nth-child(9),
+html.hm-lite #matchTeamStats .classic-match-stats tbody tr:nth-child(10){display:none}
+html.hm-lite #matchTeamStats .classic-match-stats th{font-size:12.5px;letter-spacing:0;white-space:nowrap;padding:5px 8px}
+html.hm-lite #matchTeamStats .classic-match-stats td{padding:5px 8px;white-space:nowrap}
+/* "Último relato" repete o que já se vê nos separadores Jogo e Relato */
+html.hm-lite .match-desk:has(.match-tabs .match-tab-btn:first-child.active) .last-commentary,
+html.hm-lite .match-desk:has(.match-tabs .match-tab-btn:last-child.active) .last-commentary{display:none!important}
+
+/* Escolha do sistema (3-1 · 2-2 · 1-2-1) bem à vista, por cima da mentalidade */
+.hm-p-blk{display:flex;flex-direction:column;gap:4px;flex:none}
+.hm-p-lab{font-size:12.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted,#9aa6b8)}
+.hm-p-sis{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px!important}
+.hm-p-sis button{min-height:56px;font-size:24px!important;font-weight:800;border-radius:14px!important;border-width:2px!important}
+.hm-p-sis button.on{background:rgba(46,211,155,.14)!important;border-color:var(--accent-strong,#2ed39b)!important}
+html.hm-lite #viewTaticas.hm-tat-presets #hmPresets{gap:8px}
+
+/* ---- Ecrã baixo (Safari na horizontal): título e data saem, a tira de opções fica no cabeçalho ---- */
+@media (max-height:330px){
+  html.hm-lite #hmTitle,html.hm-lite #hmData{display:none}
+  html.hm-lite #hmHead{gap:6px;min-height:34px}
+  html.hm-lite #hmHead > #hmSeg{display:flex;flex:1 1 0;min-width:0;grid-column:auto;grid-row:auto}
+  html.hm-lite #hmHead > #hmSeg:empty{display:none}
+  html.hm-lite #hmHead > #hmSeg > button{padding:5px 4px;font-size:13.5px}
+  html.hm-lite #hmHead #hmSegX button{padding:5px 8px;font-size:13.5px}
+  html.hm-lite #hmMenu,html.hm-lite #hmBack,html.hm-lite #hmGo{height:34px}
+  html.hm-lite[data-hm-tab="hoje"] #hmTitle{display:block}
+  html.hm-lite[data-hm-tab="hoje"] #hmHead{justify-content:space-between}
+}
+
+/* =====================================================================================================
+   0.4.0 — Modo simples: lista de pedidos do João (Safari na horizontal, ~230 px de altura)
+   ===================================================================================================== */
+
+/* ---- Hoje: dias que faltam para o jogo bem à vista; botão de notícias com envelope ---- */
+html.hm-lite .hm-h-poster .rs2-vs-t,
+html.hm-lite .hm-h-poster .rs2-data{display:none!important}
+html.hm-lite .hm-h-poster .rs2-mid{display:flex!important;flex-direction:column;align-items:center;max-height:none!important;overflow:visible!important;max-width:100%;min-width:0;gap:3px}
+html.hm-lite .hm-h-poster .rs2-count{order:-1;font-size:19px;font-weight:800;line-height:1.1;color:var(--accent-strong,#2ed39b);white-space:normal;max-width:100%;overflow-wrap:anywhere}
+html.hm-lite .hm-h-poster .rs2-comp-nome{order:0;font-size:13px;line-height:1.2;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:100%}
+html.hm-lite .hm-h-poster .rs2-vs>*{min-width:0}
+html.hm-lite .hm-h-poster .rs2-prova-logo{display:block!important;order:-2;max-height:30px;max-width:100%;width:auto;object-fit:contain}
+html.hm-lite .hm-h-poster .rs2-local{order:1;font-size:13px;color:var(--text-muted,#9aa6b8)}
+.hm-h-top{display:flex;gap:8px;flex:none}
+.hm-h-top .hm-h-go{flex:1 1 auto;min-width:0}
+.hm-h-mail{position:relative;flex:none;width:58px;height:58px;font-size:26px;line-height:1;font-family:inherit;color:var(--text,#fff);background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.28);border-radius:14px;cursor:pointer;touch-action:manipulation}
+.hm-h-mail i{position:absolute;top:-6px;right:-6px;min-width:24px;height:24px;padding:0 6px;box-sizing:border-box;font-style:normal;font-size:14px;font-weight:800;line-height:24px;text-align:center;color:#fff;background:#e5322d;border:2px solid #0e1626;border-radius:12px}
+@media (max-height:330px){
+  html.hm-lite .hm-h-go,.hm-h-mail{height:46px}
+  .hm-h-mail{width:46px;font-size:22px}
+  html.hm-lite .hm-h-go{font-size:19px}
+}
+
+/* ---- Plantel: lista de jogadores numa linha cada, o máximo possível à vista ---- */
+html.hm-lite #viewPlantel .panel-head,
+html.hm-lite #viewPlantel .cm3-toolbar,
+html.hm-lite #viewPlantel #balnearioPanel{display:none!important}
+html.hm-lite #viewPlantel #plantelTeamSwitch{flex:none;gap:6px;margin:0 0 4px}
+html.hm-lite #viewPlantel #plantelTeamSwitch .tactic-btn{padding:4px 10px;min-height:30px;font-size:13.5px}
+html.hm-lite #viewPlantel table.roster td,html.hm-lite #viewPlantel table.roster th{white-space:nowrap;padding:3px 6px;line-height:1.2}
+html.hm-lite #viewPlantel table.roster th{font-size:12.5px;letter-spacing:.02em;position:sticky;top:0;z-index:2;background:#121a2e}
+html.hm-lite #viewPlantel table.roster td{font-size:14.5px;height:34px}
+html.hm-lite #viewPlantel table.roster td:nth-child(3){max-width:210px;overflow:hidden;text-overflow:ellipsis}
+html.hm-lite #viewPlantel table.roster .nat-flag{display:inline-block;vertical-align:middle;margin-right:5px}
+html.hm-lite #viewPlantel table.roster .playername-btn{display:inline;white-space:nowrap}
+html.hm-lite #viewPlantel table.roster .roster-badge{margin-left:4px}
+html.hm-lite #viewPlantel table.roster td:nth-child(8),html.hm-lite #viewPlantel table.roster th:nth-child(8){display:none}
+html.hm-lite #viewPlantel .conv-status-select{min-height:26px;padding:0 4px;font-size:13px}
+
+/* ---- Mercado · Propostas: cartões legíveis ---- */
+html.hm-lite #viewMercado .cm3-toolbar{flex:none;gap:6px;padding:0 0 4px!important;min-height:0!important}
+html.hm-lite #viewMercado .cm3-toolbar span{padding:3px 10px;font-size:13px}
+html.hm-lite #viewMercado .panel-head{display:none!important}
+html.hm-lite #viewMercado .ai-offer-row{display:grid!important;grid-template-columns:minmax(0,1fr) auto auto auto!important;gap:6px 10px;align-items:center;padding:7px 10px;margin:0 0 6px;border-radius:12px;background:rgba(255,255,255,.06)}
+html.hm-lite #viewMercado .ai-offer-row > :nth-child(1){min-width:0;font-size:14.5px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.hm-lite #viewMercado .ai-offer-row > :nth-child(1) b{font-size:15.5px}
+html.hm-lite #viewMercado .ai-offer-row > :nth-child(2){text-align:right;font-size:14.5px;font-weight:800;color:var(--accent-strong,#2ed39b);max-width:30vw;line-height:1.2}
+html.hm-lite #viewMercado .ai-offer-row > :nth-child(2) .meta{display:none}
+html.hm-lite #viewMercado .ai-offer-row > .ai-accept{min-height:40px;font-size:15px;padding:6px 14px}
+html.hm-lite #viewMercado .ai-offer-row > span:last-child:not(.market-status){display:flex;gap:6px}
+html.hm-lite #viewMercado .ai-offer-row > span:last-child .btn{min-height:40px;font-size:14px;padding:6px 10px;white-space:nowrap}
+html.hm-lite #viewMercado .ai-offer-row .market-status{grid-column:1 / -1;font-size:13px}
+
+/* ---- Pré-época: 4 botões de estágio + amigáveis ---- */
+html.hm-lite .ps-screen{display:flex;flex-direction:column;gap:6px}
+html.hm-lite .ps-hero{display:flex!important;align-items:center;gap:10px;padding:4px 10px!important;margin:0!important;min-height:0;flex-wrap:nowrap!important}
+html.hm-lite .ps-hero > :first-child:not(div){display:none}
+html.hm-lite .ps-hero h2{font-size:17px!important;margin:0!important;white-space:nowrap}
+html.hm-lite .ps-hero p{display:none!important}
+html.hm-lite .ps-hero .ps-count{margin-left:auto;display:flex;align-items:baseline;gap:6px;padding:2px 10px!important;background:none!important}
+html.hm-lite .ps-hero .ps-count b{font-size:22px!important;line-height:1}
+html.hm-lite .ps-hero .ps-count span{font-size:13px!important;letter-spacing:0!important;text-transform:none!important}
+html.hm-lite .ps-screen > .ps-step{display:none!important}
+html.hm-lite .ps-step{padding:6px 8px!important;margin:0!important}
+html.hm-lite .ps-step-h{margin:0 0 5px!important;gap:8px}
+html.hm-lite .ps-step-h h3{font-size:15px!important;margin:0}
+html.hm-lite .ps-step-h .ps-sub,html.hm-lite .ps-hint{display:none!important}
+html.hm-lite .ps-opts{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important}
+html.hm-lite .ps-opt{display:flex!important;flex-direction:column;justify-content:center;align-items:center;gap:2px;padding:6px 4px!important;min-height:52px!important;text-align:center}
+html.hm-lite .ps-opt h4{font-size:14px!important;line-height:1.15;margin:0!important}
+html.hm-lite .ps-opt .ps-meta,html.hm-lite .ps-opt ul,html.hm-lite .ps-opt .ps-chosen{display:none!important}
+html.hm-lite .ps-opt .ps-pricerow{margin:0!important}
+html.hm-lite .ps-opt .ps-price{font-size:14px!important;font-weight:800;color:var(--accent-strong,#2ed39b)}
+html.hm-lite .ps-opt.sel{border-color:var(--accent-strong,#2ed39b)!important;background:rgba(46,211,155,.14)!important}
+html.hm-lite .ps-slots{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important}
+html.hm-lite .ps-slot{min-height:44px!important;padding:4px 6px!important;font-size:13px!important}
+html.hm-lite .ps-slot.f{flex-direction:column;align-items:flex-start;gap:2px}
+html.hm-lite .ps-slot.f small{font-size:12.5px}
+html.hm-lite #psSummary{display:none}
+
+/* ---- Notícias: lista primeiro, leitura depois (a ecrã inteiro) ---- */
+#hmNewsBack{display:none}
+html.hm-lite #viewNoticias > .panel > .panel-head{display:none!important}
+html.hm-lite #viewNoticias .email-app{display:block!important;height:auto}
+html.hm-lite #viewNoticias .email-list-pane{display:block!important;width:100%!important;max-width:none!important;border:0!important;height:100%}
+html.hm-lite #viewNoticias .email-reading-pane{display:none!important}
+html.hm-lite #viewNoticias.hm-lendo .email-list-pane,html.hm-lite #viewNoticias.hm-lendo .inbox-toolbar{display:none!important}
+html.hm-lite #viewNoticias.hm-lendo .email-reading-pane{display:flex!important;flex-direction:column;width:100%!important;height:100%;overflow-y:auto}
+html.hm-lite #viewNoticias .email-row{display:flex!important;align-items:center;gap:10px;padding:6px 8px!important;min-height:50px;border-radius:10px}
+html.hm-lite #viewNoticias .email-row .email-avatar{flex:none;width:34px;height:34px;font-size:13px}
+html.hm-lite #viewNoticias .email-row-main{flex:1 1 auto;min-width:0;display:flex;flex-direction:column-reverse;gap:1px}
+html.hm-lite #viewNoticias .email-row-top{display:flex;gap:8px;font-size:12.5px;color:var(--text-muted,#9aa6b8)}
+html.hm-lite #viewNoticias .email-row-sender{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12.5px!important}
+html.hm-lite #viewNoticias .email-row-date{flex:none;font-size:12.5px!important}
+html.hm-lite #viewNoticias .email-row-subject{font-size:15px!important;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+html.hm-lite #viewNoticias .email-row.email-unread .email-row-subject{font-weight:800;color:#fff}
+html.hm-lite #viewNoticias .email-row.email-unread::after{content:"";flex:none;width:10px;height:10px;border-radius:50%;background:#e5322d}
+html.hm-lite #viewNoticias .email-row-preview{display:none!important}
+html.hm-lite #viewNoticias .email-reading-header{padding:4px 0 6px!important;margin:0!important}
+html.hm-lite #viewNoticias .email-reading-header .email-avatar{display:none}
+html.hm-lite #viewNoticias .email-reading-body{font-size:15px;line-height:1.5;padding:4px 2px}
+html.hm-lite #viewMercado .market-status:has(> b + br){font-size:0;line-height:0}
+html.hm-lite #viewMercado .market-status:has(> b + br) > b{font-size:14.5px;line-height:1.3}
+html.hm-lite #viewPlantel table.roster td{height:30px}
+html.hm-lite #viewPlantel table.roster .playername-btn{display:inline-block;max-width:150px;overflow:hidden;text-overflow:ellipsis;vertical-align:middle;white-space:nowrap}
+html.hm-lite #viewPlantel table.roster td:nth-child(3){max-width:240px}
+/* Pré-época compacta: título do passo à esquerda, botões à direita (sem cabeçalhos a ocupar linhas) */
+html.hm-lite .ps-hero > :nth-child(1):not(:nth-last-child(2)){display:none!important}
+html.hm-lite .ps-step{display:grid!important;grid-template-columns:84px minmax(0,1fr);gap:8px;align-items:center}
+html.hm-lite .ps-step-h{display:block!important;margin:0!important}
+html.hm-lite .ps-step-h .ps-num,html.hm-lite .ps-step-h .ps-badge{display:none!important}
+html.hm-lite .ps-step-h h3{font-size:14px!important;line-height:1.2}
+html.hm-lite .ps-step > :not(.ps-step-h){grid-column:2;min-width:0}
+html.hm-lite .ps-opt{min-height:46px!important}
+html.hm-lite .ps-hero{padding:2px 10px!important}
+@media (max-height:330px){
+  html.hm-lite .modal-box.ps-box{padding:8px 10px!important}
+  html.hm-lite .ps-box .modal-actions{padding-top:4px!important;margin-top:4px!important}
+}
+@media (max-height:330px){
+  html.hm-lite .ps-screen{gap:4px}
+  html.hm-lite .ps-step{padding:4px 8px!important}
+  html.hm-lite .ps-opt{min-height:40px!important;padding:3px 4px!important}
+  html.hm-lite .ps-slot{min-height:36px!important}
+  html.hm-lite .ps-box .modal-actions .btn{min-height:36px;padding:4px 14px}
+  html.hm-lite .ps-box{max-height:calc(100dvh - 8px)!important}
+}
+
+/* ---- Jogo ao vivo: sem setas de evento anterior/seguinte ---- */
+html.is-mobile .event-nav{display:none!important}
+
+/* ---- Substituição (lesão, cartão azul, fim da inferioridade): título e texto à esquerda, jogadores à direita ---- */
+html.is-mobile #injuryModal .modal-box,html.is-mobile #returnPromptModal .modal-box{
+  display:grid!important;grid-template-columns:minmax(0,38%) minmax(0,1fr);grid-template-rows:auto 1fr;gap:4px 16px;align-items:start;
+  max-width:min(94vw,780px)!important;width:100%;padding:10px 14px!important;max-height:calc(100dvh - 12px)!important;overflow:hidden;box-sizing:border-box}
+html.is-mobile #injuryModal .modal-box > h3,html.is-mobile #returnPromptModal .modal-box > h3{grid-column:1;grid-row:1;margin:0!important;font-size:17px!important;line-height:1.2}
+html.is-mobile #injuryModal .modal-box > p,html.is-mobile #returnPromptModal .modal-box > p{grid-column:1;grid-row:2;margin:0!important;font-size:14.5px!important;line-height:1.35;color:var(--text-muted,#aab3c7)}
+html.is-mobile #injuryModal .modal-box > .eyebrow,html.is-mobile #returnPromptModal .modal-box > .eyebrow{display:none!important}
+html.is-mobile #injurySubOptions,html.is-mobile #returnPromptOptions{grid-column:2;grid-row:1 / span 2;display:flex;flex-direction:column;gap:6px;overflow-y:auto;max-height:calc(100dvh - 34px);scrollbar-width:none}
+html.is-mobile #injurySubOptions::-webkit-scrollbar,html.is-mobile #returnPromptOptions::-webkit-scrollbar{display:none}
+html.is-mobile .injury-sub-btn{display:flex!important;align-items:center;gap:8px;width:100%;min-height:44px;padding:6px 12px!important;margin:0!important;text-align:left;font-size:15px!important;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:12px}
+html.is-mobile .injury-sub-btn b{font-size:15.5px}
+
+/* Notícias: o botão ← do cabeçalho fecha a leitura; o cabeçalho da mensagem fica numa só linha */
+html.hm-lite.hm-lendo-on #hmHead > #hmNewsBack{display:block;flex:none;width:44px;height:36px;font-size:22px;line-height:1;font-family:inherit;color:var(--text,#fff);background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);border-radius:10px;padding:0}
+html.hm-lite.hm-lendo-on #hmMenu{display:none}
+html.hm-lite #viewNoticias.hm-lendo .email-reading-header{display:grid!important;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center}
+html.hm-lite #viewNoticias.hm-lendo .email-reading-header-main{grid-column:1;grid-row:1}
+html.hm-lite #viewNoticias.hm-lendo .email-reading-actions{grid-column:2;grid-row:1;display:flex;gap:6px}
+html.hm-lite #viewNoticias.hm-lendo .email-reading-actions .btn{min-height:34px;padding:4px 10px;font-size:14px;white-space:nowrap}
+html.hm-lite #viewNoticias.hm-lendo .email-reading-subject{font-size:16px!important;line-height:1.25}
+html.hm-lite #viewNoticias.hm-lendo .email-reading-meta{font-size:12.5px}
+html.hm-lite #viewPlantel table.roster td{height:27px;padding:2px 6px}
+html.hm-lite #viewPlantel .conv-status-select{min-height:22px;font-size:12.5px}
+html.hm-lite #viewPlantel #plantelTeamSwitch .tactic-btn{min-height:26px;padding:2px 10px}
+html.hm-lite #viewPlantel > .panel > .panel-body{padding-top:0!important}
+@media (max-height:330px){
+  html.hm-lite.is-mobile .hub-view > .panel{padding-top:4px!important;padding-bottom:4px!important}
+  html.hm-lite #viewPlantel table.roster td{height:26px}
+}
+
+/* ---- Jogo ao vivo em ecrã baixo (Safari na horizontal): cabeçalho mais fino e sem a tira "Último relato" ---- */
+@media (max-height:330px){
+  html.is-mobile body.modern-theme .match-desk{grid-template-rows:44px minmax(0,1fr) 22px!important}
+  html.is-mobile body.modern-theme .match-score-header{min-height:44px!important;height:44px!important;flex-basis:44px!important}
+  html.is-mobile body.modern-theme .score-team{font-size:19px!important;gap:8px}
+  html.is-mobile #homeNameSb,html.is-mobile #awayNameSb{font-size:14px}
+  html.is-mobile body.modern-theme .score-team strong{height:36px!important;min-width:40px!important;font-size:25px!important}
+  html.is-mobile .score-team .crest-img,html.is-mobile .score-team .dot{width:38px!important;height:38px!important;flex-basis:38px}
+  html.is-mobile body.modern-theme .score-centre span,html.is-mobile body.modern-theme .score-centre small{display:none}
+  html.is-mobile body.modern-theme .score-centre strong{font-size:22px!important}
+  html.is-mobile body.modern-theme .match-tabs{flex:0 0 32px!important}
+  html.is-mobile .match-main .match-tab-btn{min-height:28px;padding:3px 2px!important;font-size:13.5px!important}
+  html.is-mobile .last-commentary{display:flex!important;height:22px!important;flex-basis:22px!important;font-size:12px!important;padding:0 8px!important;line-height:22px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;align-items:center}
+  html.is-mobile .match-minute{font-size:18px!important;padding:2px!important}
+  html.is-mobile .match-menu-btn,html.is-mobile .match-speed{padding:4px 6px!important;min-height:32px;font-size:14px!important}
+}
+@media (max-height:330px){
+  html.hm-lite #pistaBancoPanel .live-team-title + .eyebrow{display:none!important}
+  html.hm-lite #viewJogo .live-player-row{padding:2px 6px}
+  html.hm-lite #matchTeamStats .classic-match-stats td,html.hm-lite #matchTeamStats .classic-match-stats th{padding:3px 8px;font-size:14px}
+  html.hm-lite #viewJogo .lt-bench{display:flex!important;flex-wrap:wrap;gap:4px!important}
+  html.hm-lite #viewJogo .lt-chip{padding:2px 8px!important;min-height:0!important;font-size:13px!important;width:auto!important;flex:0 0 auto}
+  html.hm-lite #viewJogo .lt-head{margin:0 0 2px!important}
+  html.hm-lite #viewJogo .lt-sec{margin:2px 0!important}
+}
+@media (max-height:330px){
+  html.hm-lite #viewJogo .lt-head{display:none!important}
+  html.hm-lite #viewJogo .lt-sec span:last-child{display:none}
+}
+@media (max-height:330px){
+  /* o campo mantém a proporção 2:1 e a coluna desliza se for preciso (em vez de o campo encolher) */
+  html.hm-lite #viewJogo .lt-pitchcol{overflow-y:auto;scrollbar-width:none}
+  html.hm-lite #viewJogo .lt-rinkwrap{flex:none!important;display:block;container-type:normal;min-height:0}
+  html.hm-lite #viewJogo .lt-rinkwrap .tp-rink{width:100%!important}
+  html.hm-lite #viewJogo .lt-opts{overflow-y:auto;scrollbar-width:none}
+}
+
+/* =====================================================================================================
+   0.4.1 — Jogo ao vivo (posse, golos/cartões, Táticas em lista), convocatória compacta, Hoje com logótipo
+   ===================================================================================================== */
+@media (max-height:420px){
+  /* Jogo: blocos empilhados (nada por cima de nada) */
+  html.hm-lite .match-photo-stage{display:flex!important;flex-direction:column;justify-content:flex-start;gap:5px;padding:5px 8px;overflow:hidden}
+  html.hm-lite .match-photo-stage > .possession-block,
+  html.hm-lite .match-photo-stage > .match-key-events,
+  html.hm-lite .match-photo-stage > .latest-event,
+  html.hm-lite .match-photo-stage > .dominance-block{position:static!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;width:auto!important;margin:0!important;transform:none!important}
+  html.hm-lite .possession-block{flex:none;padding:4px 10px!important}
+  html.hm-lite .possession-block .posse-bar-bg{height:10px!important}
+  html.hm-lite .possession-warning{display:none!important}
+  html.hm-lite .match-key-events{flex:1 1 0;min-height:0!important;max-height:none;overflow-y:auto;padding:0 4px!important;gap:12px!important;font-size:13px!important;line-height:1.3!important}
+  html.hm-lite .match-key-events .feed-empty,
+  html.hm-lite .match-key-events:has(> .feed-empty){display:none!important}
+  html.hm-lite .match-photo-stage > .latest-event{flex:none;padding:8px 12px!important}
+  html.hm-lite .match-photo-stage > .latest-event h2{font-size:16px!important;margin:0 0 2px!important}
+  html.hm-lite .match-photo-stage > .latest-event p{font-size:14.5px!important;margin:0!important;line-height:1.25}
+  html.hm-lite .match-photo-stage > .latest-event{margin-top:auto!important;margin-bottom:auto!important}
+  html.hm-lite .dominance-block{flex:none;display:grid!important;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;padding:4px 10px!important}
+  html.hm-lite .dominance-block > span{white-space:nowrap;max-width:32vw;overflow:hidden;text-overflow:ellipsis;font-size:12.5px!important}
+  html.hm-lite .dominance-block small{display:none}
+
+  /* Táticas ao vivo: a pista passa a lista dos 5 em campo (nomes legíveis, toque para substituir) */
+  html.hm-lite #viewJogo .lt-rinkwrap{display:block!important;flex:none!important;container-type:normal!important;aspect-ratio:auto!important;height:auto!important}
+  html.hm-lite #viewJogo .lt-pitchcol{overflow-y:auto;scrollbar-width:none}
+  html.hm-lite #viewJogo #ltRink{aspect-ratio:auto!important;height:auto!important;width:100%!important;background:none!important;border:0!important;box-shadow:none!important}
+  html.hm-lite #viewJogo #ltRink > svg{display:none!important}
+  html.hm-lite #viewJogo #ltPlay{position:static!important;inset:auto!important;display:flex!important;flex-direction:column;gap:4px;width:100%;height:auto}
+  html.hm-lite #viewJogo #ltRink .tp-slot{display:none!important}
+  html.hm-lite #viewJogo #ltRink{position:static!important;padding:0!important;overflow:visible!important}
+  html.hm-lite #viewJogo .lt-rinkwrap{overflow:visible!important}
+  html.hm-lite #viewJogo #ltPlay .tp-tok{position:relative!important;left:auto!important;top:auto!important;transform:none!important;transition:none!important;display:flex!important;flex-direction:row!important;align-items:center;gap:8px;width:100%!important;box-sizing:border-box;padding:3px 8px;background:rgba(255,255,255,.08);border-radius:10px;min-height:34px}
+  html.hm-lite #viewJogo #ltPlay .tp-sh{position:static!important;flex:none;width:28px!important;height:28px!important;font-size:14px!important;border-width:2px}
+  html.hm-lite #viewJogo #ltPlay .tp-ov{position:absolute!important;right:52px;top:50%!important;transform:translateY(-50%);font-size:13px!important;background:none;border:0;padding:0}
+  html.hm-lite #viewJogo #ltPlay .tp-nm{flex:1 1 auto;min-width:0;max-width:none!important;margin:0;padding:0;background:none;font-size:14px!important;text-align:left;overflow:hidden;text-overflow:ellipsis}
+  html.hm-lite #viewJogo #ltPlay .tp-cb{flex:none;order:4;width:36px!important;margin:0}
+  html.hm-lite #viewJogo .lt-grid{grid-template-columns:minmax(0,240px) minmax(0,1fr)!important}
+  html.hm-lite #viewJogo .lt-opts .tactic-btn{font-size:13px!important}
+  html.hm-lite #viewJogo #liveMentalidadeRow2 .tactic-btn{letter-spacing:-.04em;padding-left:0!important;padding-right:0!important}
+}
+
+html.hm-lite .hm-h-poster .rs2-vs{grid-template-columns:minmax(0,.85fr) minmax(0,1.3fr) minmax(0,.85fr)}
+html.hm-lite .hm-h-poster .rs2-team b{overflow-wrap:normal;word-break:normal;hyphens:none;font-size:12.5px;line-height:1.15;text-align:center}
+.hm-h-top{width:100%;box-sizing:border-box;gap:6px}
+.hm-h-top .hm-h-mail{flex:0 0 46px;width:46px;height:54px;font-size:22px}
+.hm-h-top .hm-h-go{min-width:0;padding:0 8px}
+@media (max-height:330px){
+  html.hm-lite .hm-h-poster .rs2-prova-logo{max-height:20px}
+  html.hm-lite .hm-h-poster .rs2-count{font-size:17px}
+  html.hm-lite .hm-h-poster .rs2-comp-nome{-webkit-line-clamp:1;font-size:12.5px}
+  html.hm-lite .hm-h-poster .rs2-local{display:none}
+}
+
+/* Confirmar convocatória: compacta e legível */
+html.is-mobile #confirmarConvocatoriaModal .modal-box{display:flex!important;flex-direction:column;gap:5px;max-height:calc(100dvh - 12px)!important;padding:8px 14px!important;overflow:hidden;box-sizing:border-box}
+html.is-mobile #confirmarConvocatoriaModal h3{font-size:17px!important;margin:0!important;line-height:1.15}
+html.is-mobile #confirmarConvocatoriaModal #confirmarConvocatoriaContext{margin:0!important;font-size:12.5px!important;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.is-mobile #confirmarConvocatoriaModal #confirmarConvocatoriaResumo{display:flex!important;flex-direction:column;gap:4px!important;margin:0!important;flex:1 1 auto;min-height:0;overflow-y:auto}
+html.is-mobile #confirmarConvocatoriaModal #confirmarConvocatoriaResumo > div{display:grid;grid-template-columns:92px minmax(0,1fr);align-items:center;gap:8px;padding:4px 8px!important;font-size:14px!important;line-height:1.25;text-align:left;border-radius:10px;overflow-wrap:anywhere}
+html.is-mobile #confirmarConvocatoriaModal #confirmarConvocatoriaResumo > div br{display:none}
+html.is-mobile #confirmarConvocatoriaModal #confirmarConvocatoriaResumo > div b{display:block;font-size:12px!important;line-height:1.15;color:var(--text-muted,#9aa6b8);text-transform:uppercase;letter-spacing:.02em}
+html.is-mobile #confirmarConvocatoriaModal #confirmarConvocatoriaAviso{margin:0!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:12.5px!important;line-height:1.25;color:var(--amber,#f2c14e)}
+html.is-mobile #confirmarConvocatoriaModal .modal-err{margin:0!important;min-height:0;font-size:12.5px}
+html.is-mobile #confirmarConvocatoriaModal .modal-actions{display:flex!important;gap:8px;margin:0!important;padding:0!important}
+html.is-mobile #confirmarConvocatoriaModal .modal-actions .btn{flex:1 1 0;min-height:40px!important;padding:6px 8px!important;font-size:14.5px!important;white-space:nowrap}
+@media (max-height:420px){ html.hm-lite #viewJogo .lt-head{display:none!important} }
+@media (max-height:330px){ html.is-mobile #confirmarConvocatoriaModal #confirmarConvocatoriaContext{display:none} html.is-mobile #confirmarConvocatoriaModal .modal-box{padding:6px 12px!important;gap:4px} }
+
+/* Jogo ao vivo: a zona segura já está no .wrap — não a repetir no .match-desk (laterais vazias) */
+html.is-mobile body.modern-theme .match-desk{padding-left:0!important;padding-right:0!important}
+@media (max-height:420px){
+  html.is-mobile #confirmarConvocatoriaModal #confirmarConvocatoriaResumo > div{grid-template-columns:112px minmax(0,1fr);padding:3px 8px!important}
+  html.is-mobile #confirmarConvocatoriaModal #confirmarConvocatoriaAviso{-webkit-line-clamp:1}
+}
+
+/* =====================================================================================================
+   0.4.1 — Relatórios em formato de documento (adjunto, scouting, análises…): compactos
+   ===================================================================================================== */
+html.is-mobile .rep-doc{max-width:none!important;margin:0!important;padding:6px 12px 4px!important;border-radius:8px!important;box-shadow:none!important;font-size:13.5px!important;line-height:1.3!important}
+html.is-mobile .rep-head{gap:8px!important;padding-bottom:5px!important;border-bottom-width:2px!important}
+html.is-mobile .rep-head .rep-crest{width:30px!important;height:30px!important;font-size:10px!important}
+html.is-mobile .rep-org{font-size:12.5px!important;letter-spacing:.5px!important;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.is-mobile .rep-title{font-size:16px!important;line-height:1.15!important}
+html.is-mobile .rep-sub{display:none!important}
+/* 0.4.29: sem texto no início do relatório (clube · departamento · título já estão no assunto do e-mail) */
+html.is-mobile .rep-head-t{display:none!important}
+html.is-mobile .rep-head:not(:has(.rep-vs)){display:none!important}
+html.is-mobile .rep-vs{gap:6px!important;font-size:12.5px!important;line-height:1.15}
+html.is-mobile .rep-vs .rep-crest{width:26px!important;height:26px!important;font-size:9px!important}
+html.is-mobile .rep-vs b{font-size:13px!important}
+html.is-mobile .rep-chips{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;gap:5px!important;margin:5px 0 2px!important}
+html.is-mobile .rep-chip{flex:none;padding:1px 9px!important;font-size:12.5px!important;white-space:nowrap}
+html.is-mobile .rep-resumo{margin:4px 0 2px!important;padding:4px 8px!important;font-size:13.5px!important;line-height:1.3}
+html.is-mobile .rep-resumo .rep-rl{font-size:12.5px!important}
+html.is-mobile .rep-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:0 16px!important;margin-top:2px!important}
+html.is-mobile .rep-sec{padding:4px 0!important}
+html.is-mobile .rep-sec h4{margin:0 0 2px!important;font-size:12.5px!important;letter-spacing:.6px!important}
+html.is-mobile .rep-row{grid-template-columns:96px minmax(0,1fr)!important;gap:6px!important;padding:1px 0!important}
+html.is-mobile .rep-row dt{font-size:12.5px!important}
+html.is-mobile .rep-row dd{font-size:13.5px!important}
+html.is-mobile .rep-det{margin-top:2px!important;padding:3px 0!important}
+html.is-mobile .rep-det summary{font-size:12.5px!important;letter-spacing:.5px!important}
+html.is-mobile .rep-foot{display:none!important}
+html.hm-lite #viewNoticias .email-reading-pane:has(.rep-doc) .email-reading-meta{display:none!important}
+html.hm-lite #viewNoticias .email-reading-pane:has(.rep-doc) .email-reading-subject{font-size:14px!important;line-height:1.2!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0!important}
+html.hm-lite #viewNoticias .email-reading-pane:has(.rep-doc) .email-reading-header{padding:3px 6px!important;gap:8px;align-items:center}
+html.hm-lite #viewNoticias .email-reading-pane:has(.rep-doc) .email-reading-header-main{min-width:0;flex:1 1 auto}
+html.hm-lite #viewNoticias .email-reading-pane:has(.rep-doc) .email-reading-actions .btn{min-height:30px!important;padding:2px 10px!important;font-size:13px!important}
+html.hm-lite #viewNoticias .email-reading-pane:has(.rep-doc) .email-reading-body{padding:4px 6px!important}
+
+/* Scouting: removido da versão móvel (separador, secções e relatórios) */
+html.is-mobile #mercadoSubtabs [data-mtab-btn="scouting"],
+html.is-mobile [data-mtab="scouting"],
+html.is-mobile #scoutingInternacionalSection,
+html.is-mobile #scoutingReportsSection{display:none!important}
+
+/* Mercado › Contratos: cada contrato em 2 linhas arrumadas */
+html.is-mobile #contractsCenterList .fixture-row{grid-template-columns:minmax(0,1fr) auto auto!important;grid-template-rows:auto auto;gap:3px 10px!important;padding:6px 10px!important;align-items:center}
+html.is-mobile #contractsCenterList .fixture-row > :nth-child(1){grid-column:1;grid-row:1;font-size:15px;font-weight:700;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.is-mobile #contractsCenterList .fixture-row > :nth-child(1) span{display:block;font-size:12.5px!important;font-weight:400;overflow:hidden;text-overflow:ellipsis}
+html.is-mobile #contractsCenterList .fixture-row > :nth-child(2){grid-column:2;grid-row:1;white-space:nowrap;font-size:14px;font-weight:700;text-align:right}
+html.is-mobile #contractsCenterList .fixture-row > :nth-child(3){grid-column:3;grid-row:1;white-space:nowrap;font-size:13.5px;text-align:right}
+html.is-mobile #contractsCenterList .fixture-row > :nth-child(4){grid-column:1;grid-row:2;font-size:13px;color:var(--text-muted,#9aa6b8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.is-mobile #contractsCenterList .fixture-row > button{grid-row:2;min-height:30px!important;padding:2px 10px!important;font-size:13px!important}
+html.is-mobile #contractsCenterList .fixture-row > button:nth-of-type(1){grid-column:2}
+html.is-mobile #contractsCenterList .fixture-row > button:nth-of-type(2){grid-column:3}
+
+/* =====================================================================================================
+   0.4.3 — 5 inicial: pista na vertical, só 3/4 do comprimento (a baliza própria em baixo); sistemas só com o nome
+   ===================================================================================================== */
+html.hm-lite #tacPista .tp-top .tactic-btn small,
+html.hm-lite #tacPista .tp-top .tactic-btn .tp-fitn{display:none!important}
+html.hm-lite #tacPista .tp-top .tactic-btn{min-height:34px}
+html.hm-lite #tacPista .tp-rink{
+  --V:clamp(104px,calc((100dvh - 196px) / 1.5),190px);
+  width:calc(var(--V) * 2)!important;height:var(--V)!important;aspect-ratio:auto!important;
+  margin:0 calc(var(--V) * -1) calc(var(--V) * .5 + 26px) 0!important;justify-self:start;
+  transform-origin:0 0;transform:translateY(calc(var(--V) * 1.5)) rotate(-90deg);
+  clip-path:inset(-4px 25% -4px -16%);
+}
+html.hm-lite #tacPista .tp-rink .tp-tok,html.hm-lite #tacPista .tp-rink .tp-slot{transform:translate(-50%,-50%) scale(var(--tks,1)) rotate(90deg)!important}
+html.hm-lite #tacPista .tp-rink .tp-nm{font-size:calc(12px / var(--tks,1))!important;max-width:calc(50px / var(--tks,1))!important;padding:0 4px!important}
+html.hm-lite #tacPista .tp-rink .tp-ov{font-size:calc(11.5px / var(--tks,1))!important}
+html.hm-lite #tacPista .tp-main{grid-template-columns:minmax(0,calc(clamp(104px,calc((100dvh - 196px) / 1.5),190px) + 8px)) minmax(0,1fr)!important}
+html.hm-lite #tacPista .tp-main{overflow-y:auto;scrollbar-width:none}
+
+/* Plantel: bandeira dos jogadores que não se podem convocar */
+html.is-mobile .hm-indisp{display:inline-flex;align-items:center;gap:5px;max-width:100%;box-sizing:border-box;padding:3px 9px;border-radius:9px;font-size:13px;font-weight:800;line-height:1.15;white-space:nowrap;color:#fff;background:#6b7280}
+html.is-mobile .hm-indisp i{font-style:normal;font-size:15px}
+html.is-mobile .hm-indisp-sus{background:#c4261f}
+html.is-mobile .hm-indisp-les{background:#d9731a}
+html.is-mobile .hm-indisp-sel{background:#1d6fd1}
+html.is-mobile .hm-indisp-eqb,html.is-mobile .hm-indisp-ins{background:#6b7280}
+html.is-mobile tr.hm-indisp-row > td{background:rgba(229,50,45,.10)}
+html.is-mobile tr.hm-indisp-row-sel > td{background:rgba(29,111,209,.14)}
+html.is-mobile tr.hm-indisp-row-les > td{background:rgba(217,115,26,.13)}
+html.is-mobile tr.hm-indisp-row > td:nth-child(3){opacity:.8}
+html.is-mobile tr.hm-indisp-row > td:first-child{box-shadow:inset 4px 0 0 #c4261f}
+html.is-mobile tr.hm-indisp-row-sel > td:first-child{box-shadow:inset 4px 0 0 #1d6fd1}
+html.is-mobile tr.hm-indisp-row-les > td:first-child{box-shadow:inset 4px 0 0 #d9731a}
+
+/* Gaveta: botão de fechar sempre à vista */
+html.is-mobile #hmFechaGaveta{display:block;position:sticky;top:0;z-index:2;width:100%;margin:0 0 8px;padding:9px 10px;font-size:15px;font-weight:800;font-family:inherit;color:#fff;background:#c4261f;border:0;border-radius:10px;cursor:pointer;touch-action:manipulation}
+html.is-mobile body.cm3-nav-open{cursor:pointer}
+html.is-mobile body.cm3-nav-open .hub-nav{cursor:auto}
+
+/* =====================================================================================================
+   0.4.7 — Calendário › Vista geral: uma entrada de 2 linhas por jogo
+   ===================================================================================================== */
+html.is-mobile #calendarioBody > .section-label{display:none}
+html.is-mobile #calendarioBody > div[style*="grid-template-columns:80px"][style*="font-size:11px"]{display:none!important}
+html.is-mobile #calendarioBody > div[style*="grid-template-columns:80px"]{
+  display:grid!important;grid-template-columns:80px auto minmax(0,1fr) auto!important;grid-template-rows:auto auto;
+  gap:1px 8px!important;align-items:baseline;padding:6px 8px!important;font-size:13.5px!important;line-height:1.25;opacity:1!important;
+  border-bottom:1px solid rgba(255,255,255,.1)!important}
+html.is-mobile #calendarioBody > div[style*="grid-template-columns:80px"] > :nth-child(1){grid-column:1;grid-row:1;font-size:13px;color:var(--text-muted,#9aa6b8);white-space:nowrap}
+html.is-mobile #calendarioBody > div[style*="grid-template-columns:80px"] > :nth-child(2){grid-column:2 / 4;grid-row:1;min-width:0;font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.is-mobile #calendarioBody > div[style*="grid-template-columns:80px"] > :nth-child(2) button{font-size:inherit!important;font-weight:inherit;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-decoration:none}
+html.is-mobile #calendarioBody > div[style*="grid-template-columns:80px"] > :nth-child(3){grid-column:2;grid-row:2;text-align:left!important;font-size:13px;white-space:nowrap}
+html.is-mobile #calendarioBody > div[style*="grid-template-columns:80px"] > :nth-child(4){grid-column:3;grid-row:2;min-width:0;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.is-mobile #calendarioBody > div[style*="grid-template-columns:80px"] > :nth-child(5){grid-column:4;grid-row:1 / span 2;align-self:center;text-align:right!important;font-size:16px;font-weight:800;white-space:nowrap}
+/* a Vista geral é uma lista simples, a toda a largura (não a grelha mês + legenda) */
+html.is-mobile #calendarioBody:has(> div[style*="grid-template-columns:80px"]){display:block;overflow-y:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+html.is-mobile #calendarioBody:has(> div[style*="grid-template-columns:80px"])::-webkit-scrollbar{display:none}
+html.is-mobile #calendarioBody:has(> div[style*="grid-template-columns:80px"]) > *{width:auto!important}
+
+/* Mercado › Propostas: nome sempre legível (nome em cima, condições por baixo, botões em linha) */
+html.hm-lite #viewMercado .ai-offer-row{grid-template-columns:auto auto minmax(0,1fr)!important;gap:4px 8px!important;padding:8px 10px!important}
+html.hm-lite #viewMercado .ai-offer-row > :nth-child(1){grid-column:1 / -1;grid-row:1;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;font-size:15px!important}
+html.hm-lite #viewMercado .ai-offer-row > :nth-child(1) b{font-size:16px!important}
+html.hm-lite #viewMercado .ai-offer-row > :nth-child(2){grid-column:1 / -1;grid-row:2;text-align:left!important;max-width:none!important;font-size:14px!important;font-weight:700;line-height:1.25}
+html.hm-lite #viewMercado .ai-offer-row > .ai-accept{grid-column:1;grid-row:3;margin-top:2px}
+html.hm-lite #viewMercado .ai-offer-row > span:last-child:not(.market-status){grid-column:2 / -1;grid-row:3;margin-top:2px}
+html.hm-lite #viewMercado .ai-offer-row > .market-status{grid-column:1 / -1;grid-row:3}
+
+/* ---- 0.4.9 · Menu inicial: selo "VERSÃO MOBILE" ---- */
+html.is-mobile #mainMenuOverlay .select-card{padding-bottom:max(12px,env(safe-area-inset-bottom))}
+html.is-mobile #mainMenuOverlay .brand-logo-hero{max-height:40vh;width:auto;max-width:100%;justify-self:center}
+.hm-selo-mobile{display:none}
+html.is-mobile #mainMenuOverlay .hm-selo-mobile{grid-column:1;grid-row:2;display:flex;align-items:center;justify-content:center;gap:9px;margin:0 auto;padding:6px 16px 6px 12px;border-radius:999px;background:linear-gradient(90deg,#ff8a1f,#ff5a1f);color:#fff;box-shadow:0 2px 10px rgba(255,110,30,.45)}
+.hm-selo-ico{font-size:26px;line-height:1}
+.hm-selo-txt{display:flex;flex-direction:column;line-height:1.1;text-align:left}
+.hm-selo-txt b{font-size:17px;letter-spacing:.09em;font-weight:800}
+.hm-selo-txt small{font-size:11px;opacity:.95;font-weight:600}
+html.is-mobile #mainMenuOverlay .hm-web-dica{font-size:11.5px!important;margin-top:4px!important}
+@media (max-height:330px){
+  html.is-mobile #mainMenuOverlay .brand-logo-hero{max-height:30vh}
+  html.is-mobile #mainMenuOverlay .select-card > div .btn{padding:6px 12px!important;min-height:34px;font-size:15px}
+  html.is-mobile #mainMenuOverlay .hm-selo-mobile{padding:3px 12px 3px 9px}
+  .hm-selo-ico{font-size:20px}.hm-selo-txt b{font-size:14px}.hm-selo-txt small{font-size:10px}
+}
+
+/* ---- 0.4.9 · Correções da análise visual ---- */
+/* texto longo: 2 linhas em vez de 1 (toque para abrir tudo) */
+html.hm-lite .hm-long:not(.hm-open){-webkit-line-clamp:2;line-clamp:2}
+@media (max-height:330px){ html.hm-lite .hm-long:not(.hm-open){-webkit-line-clamp:1;line-clamp:1} }
+/* separador ativo bem visível (a regra anterior perdia em especificidade) */
+html.hm-lite #hmSeg > button{background:rgba(20,28,52,.92);color:#b9c3d6}
+html.hm-lite #hmSeg > button.on{color:#06251a;background:var(--accent-strong,#2ed39b);border-color:var(--accent-strong,#2ed39b)}
+/* data não cola ao botão Continuar */
+#hmData{font-size:13px;margin:0 4px 0 2px}
+#hmHead{gap:10px}
+/* Plantel: nomes mais largos */
+html.hm-lite #viewPlantel table.roster td:nth-child(3){max-width:250px}
+html.hm-lite #viewPlantel table.roster .playername-btn{max-width:215px;text-decoration:none}
+/* nomes sem sublinhado a tracejado (ruído) */
+html.hm-lite .playername-btn,html.hm-lite .clubname-btn,html.hm-lite #viewCompeticoes table a,html.hm-lite #viewCompeticoes table .clubname-link{text-decoration:none!important;border-bottom:0!important}
+/* Tabela: mais linhas visíveis */
+html.is-mobile #viewCompeticoes table td,html.is-mobile #viewCompeticoes table th{padding-top:2px;padding-bottom:2px;font-size:14.5px}
+html.is-mobile #viewCompeticoes .competition-view-toolbar select{min-height:30px}
+/* Gaveta: título e pesquisa */
+html.is-mobile .cm3-sidebar-brand{max-width:100%;overflow:hidden;font-size:15px;line-height:1.15}html.is-mobile .cm3-sidebar-brand strong{font-size:13px;letter-spacing:.04em;white-space:nowrap}
+html.is-mobile .global-search-input::placeholder{font-size:13px}
+html.hm-lite #viewPlantel table.roster td:nth-child(3){max-width:196px}
+html.hm-lite #viewPlantel table.roster .playername-btn{max-width:165px}
+html.hm-lite #viewCompeticoes table *{text-decoration:none!important;border-bottom:0!important}
+html.is-mobile .cm3-sidebar-brand{overflow:visible;height:auto;min-height:0;flex:none;margin:4px 0}
+html.hm-lite #viewPlantel table.roster td:nth-child(3){max-width:215px}
+html.hm-lite #viewPlantel table.roster .playername-btn{max-width:195px}
+html.hm-lite #viewPlantel table.roster th,html.hm-lite #viewPlantel table.roster td{padding-left:4px;padding-right:4px}
+html.is-mobile .cm3-sidebar-brand img{display:none!important}
+html.is-mobile .cm3-sidebar-brand strong{font-size:14px;letter-spacing:.03em}
+html.hm-lite #viewPlantel table.roster td:nth-child(3){max-width:240px;white-space:nowrap}
+html.hm-lite #viewPlantel table.roster .playername-btn{max-width:165px;vertical-align:middle}
+html.is-mobile body.modern-theme .cm3-sidebar-brand{display:block!important}
+html.is-mobile body.modern-theme .cm3-sidebar-brand::before{display:none!important}
+html.is-mobile body.modern-theme .cm3-sidebar-brand strong{display:block;font-size:14px}
+
+/* ---- 0.4.9 · 5 inicial: pista maior (os botões de sistema passam para a coluna da direita) ---- */
+html.hm-lite #tacPista{--Vp:clamp(104px,calc((100dvh - 134px) / 1.5),200px);display:grid!important;grid-template-columns:minmax(0,calc(var(--Vp) + 8px)) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);column-gap:10px;row-gap:3px;height:100%;min-height:0}
+html.hm-lite #tacPista .tp-top{grid-column:2;grid-row:1;display:block}
+html.hm-lite #tacPista .tp-main{display:contents!important}
+html.hm-lite #tacPista .tp-rink{--V:var(--Vp);grid-column:1;grid-row:1 / span 3;align-self:start}
+html.hm-lite #tacPista .tp-bench{display:none!important}
+html.hm-lite #tacPista .tp-right > .tp-sec-head{grid-column:2;grid-row:2;align-self:center}
+html.hm-lite #tacPista .tp-list{grid-column:2;grid-row:3;margin-top:0}
+html.hm-lite #tacPista .tp-rink .tp-nm{max-width:calc(56px / var(--tks,1))!important}
+html.hm-lite #tacPista .tp-list{align-self:stretch;overflow-y:auto;overflow-x:hidden;min-height:0;height:100%}
+html.hm-lite #tacPista .tp-list > *{flex:none!important}
+html.hm-lite #tacPista .tp-right > .tp-sec-head{margin:0!important}
+html.hm-lite #tacPista .tp-list{display:block!important;height:auto;max-height:100%;align-self:start}
+html.hm-lite #tacPista .tp-list > .tp-row{display:grid!important;min-height:42px}
+
+/* ---- 0.4.9 · menos níveis de navegação: paginação na mesma linha dos sub-separadores ---- */
+html.hm-lite #directionContent:has(> .subtabs-bar + .hm-pg.hm-auto){position:relative}
+html.hm-lite #directionContent:has(> .subtabs-bar + .hm-pg.hm-auto) > .subtabs-bar{margin:0 0 2px 0;max-width:calc(100% - 184px);width:calc(100% - 184px);box-sizing:border-box}
+html.hm-lite #directionContent:has(> .subtabs-bar + .hm-pg.hm-auto) > .hm-pg{position:absolute;top:0;right:0;margin:0;width:auto!important}
+/* sub-separadores: o ativo sublinhado a verde, os outros mais discretos */
+html.hm-lite .subtabs-bar .tactic-btn,html.hm-lite #calendarioTabs .tactic-btn{background:transparent!important;border:0!important;border-radius:0;color:#9aa6b8;font-weight:700;box-shadow:inset 0 -3px 0 transparent}
+html.hm-lite .subtabs-bar .tactic-btn.active,html.hm-lite #calendarioTabs .tactic-btn.active{color:#fff;box-shadow:inset 0 -3px 0 var(--accent-strong,#2ed39b)}
+/* Contratos: títulos redundantes escondidos */
+html.hm-lite #contractsCenterBox > .eyebrow{display:none}
+
+/* ---- 0.4.10 · Objetivos impostos pela Direção (sem negociação na versão móbile) ---- */
+html.is-mobile .pres-neg{display:none!important}
+
+/* ---- 0.4.11 · Pesquisa à mão ---- */
+#hmBuscar{flex:none;width:38px;height:36px;font-size:17px;line-height:1;color:var(--text,#fff);background:var(--glass-2,rgba(255,255,255,.08));border:1px solid var(--glass-border,rgba(255,255,255,.14));border-radius:10px;padding:0;font-family:inherit;touch-action:manipulation;cursor:pointer}
+#hmBusca{display:none}
+body.hm-busca-on #hmBusca{display:flex;align-items:flex-start;gap:8px;position:fixed;inset:0;z-index:7000;background:rgba(6,10,24,.78);padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) 10px max(10px,env(safe-area-inset-left));box-sizing:border-box}
+#hmBusca .global-search{flex:1 1 auto;min-width:0;position:relative;margin:0}
+#hmBusca .global-search-input{width:100%;box-sizing:border-box;font-size:17px;padding:10px 12px;border-radius:12px}
+#hmBusca .global-search-results{position:absolute;left:0;right:0;top:calc(100% + 4px);max-height:calc(100dvh - 76px);overflow-y:auto;-webkit-overflow-scrolling:touch;background:#111b34;border:1px solid rgba(255,255,255,.18);border-radius:12px;z-index:2}
+#hmBuscaX{flex:none;width:44px;height:44px;font-size:18px;font-weight:800;color:#fff;background:#c4261f;border:0;border-radius:12px;cursor:pointer;touch-action:manipulation}
+html.hm-lite[data-hm-view="ficha"] #hmSeg{display:none!important}
+
+/* ---- 0.4.11 · Ficha do clube arrumada: cabeçalho numa linha e plantel + dados lado a lado ---- */
+html.is-mobile #viewFicha > .panel{display:flex!important;flex-direction:column;padding:0;min-height:0;height:100%}
+html.is-mobile #viewFicha #fichaBody{flex:1 1 0;min-height:0;display:flex;flex-direction:column;padding:4px 6px 0;overflow:hidden}
+html.is-mobile #viewFicha .pm-retro{flex:1 1 0;min-height:0;display:flex;flex-direction:column;padding:0;margin:0}
+html.is-mobile #viewFicha .pm-retro-titlebar{flex:none;display:flex!important;align-items:center;gap:10px;padding:2px 4px 6px;margin:0;min-height:0}
+html.is-mobile #viewFicha .pm-retro-titlebar .ttl{display:flex!important;align-items:center;gap:10px;flex:1 1 auto;min-width:0;font-size:19px;line-height:1.15}
+html.is-mobile #viewFicha .pm-retro-titlebar .ttl img{width:58px!important;height:58px!important}
+html.is-mobile #viewFicha .pm-retro-titlebar .ttl > span{display:block!important;min-width:0;overflow:visible!important}
+html.is-mobile #viewFicha .ficha-chips{display:flex!important;flex-wrap:wrap;gap:3px 5px;margin-top:3px;max-height:44px;overflow:hidden}
+html.is-mobile #viewFicha .ficha-chip{padding:1px 7px;font-size:12px!important;white-space:nowrap}
+html.is-mobile #viewFicha .ficha-kpis{flex:none;display:flex!important;gap:5px;margin:0}
+html.is-mobile #viewFicha .ficha-kpi{display:block!important;padding:4px 9px!important;min-width:0;text-align:center}
+html.is-mobile #viewFicha .ficha-kpi b{display:block;font-size:18px;line-height:1.1}
+html.is-mobile #viewFicha .ficha-kpi small{display:block;font-size:11.5px!important;line-height:1.1;white-space:nowrap}
+html.is-mobile #viewFicha .pm-retro-tabs{flex:none;display:flex;margin:0}
+html.is-mobile #viewFicha .pm-retro-tab{flex:1 1 0;padding:6px 4px!important;font-size:14px!important;min-height:0;line-height:1.2;text-align:center}
+html.is-mobile #viewFicha .pm-retro-body{flex:1 1 0;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:6px 2px 0}
+html.is-mobile #viewFicha .pm-retro-body::-webkit-scrollbar{display:none}
+html.is-mobile #viewFicha .ficha-combo{display:grid!important;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:0 14px;align-items:start}
+html.is-mobile #viewFicha .ficha-combo-col{min-width:0}
+html.is-mobile #viewFicha .ficha-combo .fixture-row{grid-template-columns:20px 20px minmax(0,1fr) 28px 56px 32px!important;font-size:14px!important;padding:2px 4px!important;min-height:30px;align-items:center}
+html.is-mobile #viewFicha .ficha-combo .fixture-row > :nth-child(n+7){display:none}
+html.is-mobile #viewFicha .ficha-sec-title{font-size:14px!important;margin:2px 0 4px!important}
+html.is-mobile #viewFicha .pm-retro-row{font-size:14px!important;padding:2px 0!important}
+html.is-mobile #viewFicha .pm-retro-titlebar{flex-direction:row!important;flex-wrap:nowrap!important;justify-content:space-between}
+html.is-mobile #viewFicha .ficha-chips .ficha-chip:nth-child(3){display:none}
+html.is-mobile #viewFicha .ficha-combo .playername-btn{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;font-size:14px!important}
+html.is-mobile #viewFicha .ficha-combo .fixture-row{min-height:0}
+html.is-mobile #viewFicha .pm-retro-row,html.is-mobile #viewFicha .pm-retro-row *{font-size:13.5px!important}
+html.is-mobile #viewFicha .pm-retro-titlebar .ttl{font-size:18px}
+html.is-mobile #viewFicha .ficha-kpis{width:auto!important;max-width:none!important;flex:none!important;padding:0!important}
+html.is-mobile #viewFicha .pm-retro-titlebar .ttl{flex:1 1 0!important}
+html.is-mobile #viewFicha .ficha-kpi{white-space:nowrap}
+html.is-mobile #viewFicha .ficha-chips .ficha-chip:nth-child(n+3){display:none}
+html.is-mobile #viewFicha .ficha-combo{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+html.is-mobile #viewFicha .ficha-combo .fixture-row{grid-template-columns:18px 20px minmax(0,1fr) 26px 54px 28px!important}
+@media (max-height:330px){
+  html.is-mobile #viewFicha .ficha-chips{display:none!important}
+  html.is-mobile #viewFicha .pm-retro-titlebar .ttl img{width:38px!important;height:38px!important}
+  html.is-mobile #viewFicha .pm-retro-titlebar{padding:0 4px 3px}
+  html.is-mobile #viewFicha .ficha-kpi{padding:2px 8px!important}
+  html.is-mobile #viewFicha .ficha-kpi b{font-size:16px}
+  html.is-mobile #viewFicha .ficha-kpi small{display:none}
+  html.is-mobile #viewFicha .pm-retro-tab{padding:3px 4px!important}
+  html.is-mobile #viewFicha .pm-retro-titlebar .ttl{font-size:16px}
+}
+@media (max-height:330px){
+  html.is-mobile #viewFicha .pm-retro{overflow-y:auto;overflow-x:hidden;display:block;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  html.is-mobile #viewFicha .pm-retro::-webkit-scrollbar{display:none}
+  html.is-mobile #viewFicha .pm-retro-body{overflow:visible}
+  html.is-mobile #viewFicha .pm-retro-tabs{position:sticky;top:0;z-index:3;background:#111b34}
+}
+
+/* ---- 0.4.12 · Ficha de jogador compacta (sem colegas de equipa; cabeçalho e separadores na mesma linha) ---- */
+html.is-mobile #viewJogador > .panel{display:flex!important;flex-direction:column;padding:0;min-height:0;height:100%}
+html.is-mobile #viewJogador #playerModalBox{flex:1 1 0;min-height:0;display:flex;flex-direction:column;padding:4px 6px 0;overflow:hidden}
+html.is-mobile #viewJogador .pm-retro{flex:1 1 0;min-height:0;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);padding:0;margin:0;align-items:stretch}
+html.is-mobile #viewJogador .pm-retro-titlebar{grid-column:1;grid-row:1;display:flex!important;align-items:center;gap:8px;padding:2px 10px 2px 4px;margin:0;min-height:0;border-bottom:1px solid rgba(255,255,255,.08)}
+html.is-mobile #viewJogador .pm-retro-titlebar .ttl{display:flex!important;align-items:center;gap:6px;font-size:0}
+html.is-mobile #viewJogador .pm-retro-titlebar .ttl img{width:34px!important;height:34px!important}
+html.is-mobile #viewJogador .pm-retro-titlebar .ttl > span{display:none!important}
+html.is-mobile #viewJogador .pm-retro-titlebar .ovr{font-size:20px!important;line-height:1}
+html.is-mobile #viewJogador .pm-retro-tabs{grid-column:2;grid-row:1;display:flex;margin:0}
+html.is-mobile #viewJogador .pm-retro-tab{flex:1 1 0;padding:7px 4px!important;font-size:14.5px!important;min-height:0;line-height:1.2;text-align:center}
+html.is-mobile #viewJogador .pm-retro-body{grid-column:1 / -1;grid-row:2;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:6px 4px 4px}
+html.is-mobile #viewJogador .pm-retro-body::-webkit-scrollbar{display:none}
+html.is-mobile #viewJogador .pm-retro-actions{display:none!important}
+/* colegas de equipa: fora */
+html.is-mobile #viewJogador .pm-retro-teammates,
+html.is-mobile #viewJogador .pm-retro-section-lbl:has(+ .pm-retro-teammates){display:none!important}
+/* linhas compactas em todos os separadores */
+html.is-mobile #viewJogador .pm-retro-row{padding:1px 0!important;min-height:0;line-height:1.25}
+html.is-mobile #viewJogador .pm-retro-row,html.is-mobile #viewJogador .pm-retro-row *{font-size:14px!important}
+html.is-mobile #viewJogador .pm-retro-section-lbl{font-size:12.5px!important;margin:0 0 2px!important;padding:0!important;line-height:1.2}
+html.is-mobile #viewJogador .pm-retro-subline,html.is-mobile #viewJogador .helptext{font-size:13px!important;line-height:1.25;margin:0 0 3px!important}
+/* Perfil: Técnica | Físico & Mental | resumo (estado, satisfação, titular), estatísticas por baixo a toda a largura */
+html.is-mobile #viewJogador .pm-retro-body:has(> .pm-retro-cols){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.05fr);column-gap:14px;align-content:start}
+html.is-mobile #viewJogador .pm-retro-body:has(> .pm-retro-cols) > .pm-retro-cols{display:contents}
+html.is-mobile #viewJogador .pm-retro-body:has(> .pm-retro-cols) > .pm-retro-cols > div:nth-child(1){grid-column:1;grid-row:1 / span 9}
+html.is-mobile #viewJogador .pm-retro-body:has(> .pm-retro-cols) > .pm-retro-cols > div:nth-child(2){grid-column:2;grid-row:1 / span 9}
+html.is-mobile #viewJogador .pm-retro-body:has(> .pm-retro-cols) > :nth-child(1),
+html.is-mobile #viewJogador .pm-retro-body:has(> .pm-retro-cols) > :nth-child(2),
+html.is-mobile #viewJogador .pm-retro-body:has(> .pm-retro-cols) > :nth-child(4),
+html.is-mobile #viewJogador .pm-retro-body:has(> .pm-retro-cols) > :nth-child(5),
+html.is-mobile #viewJogador .pm-retro-body:has(> .pm-retro-cols) > :nth-child(11){grid-column:3;margin-top:0!important}
+html.is-mobile #viewJogador .pm-retro-body:has(> .pm-retro-cols) > :nth-child(6),
+html.is-mobile #viewJogador .pm-retro-body:has(> .pm-retro-cols) > :nth-child(7),
+html.is-mobile #viewJogador .pm-retro-body:has(> .pm-retro-cols) > :nth-child(8){grid-column:1 / -1;margin-top:4px!important}
+html.is-mobile #viewJogador .pm-retro-stat-table th,html.is-mobile #viewJogador .pm-retro-stat-table td{padding:2px 4px!important;font-size:13px!important}
+html.is-mobile #viewJogador .pm-retro-row{line-height:1.1;padding:0!important}
+html.is-mobile #viewJogador .pm-retro-row,html.is-mobile #viewJogador .pm-retro-row *{font-size:13.5px!important}
+html.is-mobile #viewJogador .pm-retro-body:has(> .pm-retro-cols) > .pm-retro-cols > div > .pm-retro-row{height:21px;align-items:center}
+html.is-mobile #viewJogador .pm-retro-body{padding-top:3px}
+html.is-mobile #viewJogador .pm-retro-stat-table th{font-size:12px!important;padding:1px 4px!important}
+html.is-mobile #viewJogador .pm-retro-stat-table td{padding:1px 4px!important}
+html.is-mobile #viewJogador .pm-retro-body:has(> .pm-retro-cols) > .pm-retro-cols > div > .pm-retro-row{height:19px}
+html.is-mobile #viewJogador .pm-retro-row,html.is-mobile #viewJogador .pm-retro-row *{font-size:13px!important}
+
+/* ---- 0.4.12 · Decisão final (empréstimo / compra / venda) sem precisar de descer ---- */
+html.is-mobile #dfOverlay{padding:4px max(8px,env(safe-area-inset-right)) 4px max(8px,env(safe-area-inset-left));align-items:center}
+html.is-mobile #dfOverlay .nm-modal{max-width:none!important;max-height:calc(100dvh - 8px);padding:8px 12px;border-radius:14px;overflow-y:auto}
+html.is-mobile #dfOverlay .nm-head{padding:6px 10px;gap:8px;margin:0}
+html.is-mobile #dfOverlay .nm-head h1{font-size:16px;line-height:1.2}
+html.is-mobile #dfOverlay .nm-head p{font-size:12.5px;margin:1px 0 0;line-height:1.25}
+html.is-mobile #dfOverlay .nm-box{margin-top:6px!important;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:16px}
+html.is-mobile #dfOverlay .nm-kv{padding:3px 0;font-size:13px;gap:8px;line-height:1.25;align-items:baseline}
+html.is-mobile #dfOverlay .nm-kv b{text-align:right;min-width:0}
+html.is-mobile #dfOverlay .nm-err{grid-column:1 / -1}
+html.is-mobile #dfOverlay .nm-foot{flex-wrap:nowrap;gap:8px;padding-top:6px;margin-top:4px}
+html.is-mobile #dfOverlay .nm-btn{flex:1 1 0;min-width:0;padding:8px 6px!important;font-size:14px!important;min-height:38px;white-space:nowrap}
+@media (max-height:330px){
+  html.is-mobile #dfOverlay .nm-head p{display:none}
+  html.is-mobile #dfOverlay .nm-kv{padding:1px 0;font-size:12.5px}
+  html.is-mobile #dfOverlay .nm-btn{min-height:32px;padding:5px 4px!important;font-size:13px!important}
+}
+
+/* ---- 0.4.14 · Perfil do jogador: tudo (incl. estatísticas) cabe sem deslizar ---- */
+html.is-mobile #viewJogador .pm-retro-body:has(> .pm-retro-cols) > .pm-retro-cols > div > .pm-retro-row{height:17px}
+html.is-mobile #viewJogador .pm-retro-body:has(> .pm-retro-cols) .pm-retro-row,
+html.is-mobile #viewJogador .pm-retro-body:has(> .pm-retro-cols) .pm-retro-row *{font-size:12.5px!important}
+html.is-mobile #viewJogador .pm-retro-body:has(> .pm-retro-cols) > :nth-child(6),
+html.is-mobile #viewJogador .pm-retro-body:has(> .pm-retro-cols) > :nth-child(7),
+html.is-mobile #viewJogador .pm-retro-body:has(> .pm-retro-cols) > :nth-child(8){margin-top:2px!important}
+html.is-mobile #viewJogador .pm-retro-body:has(> .pm-retro-cols) > .pm-retro-subline:nth-child(8){margin-bottom:0!important;font-size:12px!important}
+html.is-mobile #viewJogador .pm-retro-body:has(> .pm-retro-cols) .pm-retro-stat-table th{font-size:11.5px!important;padding:0 4px!important;line-height:1.2}
+html.is-mobile #viewJogador .pm-retro-body:has(> .pm-retro-cols) .pm-retro-stat-table td{padding:0 4px!important;line-height:1.2;font-size:12.5px!important}
+html.is-mobile #viewJogador .pm-retro-body:has(> .pm-retro-cols) .pm-retro-section-lbl{font-size:11.5px!important;margin-bottom:1px!important}
+html.is-mobile #viewJogador .pm-retro-body:has(> .pm-retro-cols) .helptext{font-size:12px!important;line-height:1.2}
+html.is-mobile #viewJogador .pm-retro-body:has(> .pm-retro-cols) .pm-retro-subline{font-size:12.5px!important;line-height:1.2}
+html.is-mobile #viewJogador .pm-retro-body:has(> .pm-retro-cols) .pm-contentment{padding:0 8px!important;font-size:12px!important}
+html.is-mobile #viewJogador .pm-retro-body{padding-top:2px;padding-bottom:2px}
+html.is-mobile #viewJogador .pm-retro-tab{padding:5px 4px!important}
+html.is-mobile #viewJogador .pm-retro-titlebar{padding-top:0;padding-bottom:0}
+
+/* 0.4.15 — botão ✉️ com e-mails por ler em todos os ecrãs (igual ao 🔎); no ecrã Hoje já existe o grande, por isso não se repete */
+#hmMail{position:relative;flex:none;width:38px;height:36px;font-size:17px;line-height:1;color:var(--text,#fff);background:var(--glass-2,rgba(255,255,255,.08));border:1px solid var(--glass-border,rgba(255,255,255,.14));border-radius:10px;padding:0;font-family:inherit;touch-action:manipulation;cursor:pointer}
+#hmMail i{display:none;position:absolute;top:-6px;right:-6px;min-width:17px;height:17px;padding:0 4px;box-sizing:border-box;font-style:normal;font-size:11px;font-weight:800;line-height:15px;text-align:center;color:#fff;background:#e5322d;border:1.5px solid #0e1626;border-radius:9px}
+#hmMail.has i{display:block}
+html.is-mobile[data-hm-view="clube"] #hmMail{display:none!important}
+html.is-mobile[data-hm-tab="clube"][data-hm-seg="2"] #hmMail{background:rgba(255,255,255,.2)}
+
+/* 0.4.16 — Ficha de jogador (guarda-redes): o bloco "Golos sofridos" e o "É titular" têm posições próprias.
+   Para os GR a ficha tem 13 filhos (nos outros, 11), por isso as regras por posição apanhavam os blocos errados. */
+html.is-mobile #viewJogador .pm-retro-body:has(> .pm-retro-cols):has(> .pm-retro-stat-table ~ .pm-retro-section-lbl ~ .pm-retro-stat-table) > :nth-child(9),
+html.is-mobile #viewJogador .pm-retro-body:has(> .pm-retro-cols):has(> .pm-retro-stat-table ~ .pm-retro-section-lbl ~ .pm-retro-stat-table) > :nth-child(10){grid-column:1 / -1;margin-top:2px!important;align-self:start}
+html.is-mobile #viewJogador .pm-retro-body:has(> .pm-retro-cols):has(> .pm-retro-stat-table ~ .pm-retro-section-lbl ~ .pm-retro-stat-table) > :nth-child(10) th{white-space:nowrap;font-size:10.5px!important;letter-spacing:0}
+html.is-mobile #viewJogador .pm-retro-body:has(> .pm-retro-cols) > :last-child:not(.pm-retro-cols) label{margin:0}
+
+/* 0.4.17 — ficha de jogador: sem a caixa "É titular (próxima jornada)" (o 5 inicial já decide quem joga) */
+html.is-mobile #viewJogador .pm-retro-body > div:has(> label > #pmTitular){display:none!important}
+html.is-mobile #viewJogador .pm-retro-body:has(> .pm-retro-cols) > .pm-retro-cols > div > .pm-retro-row{height:16px}
+html.is-mobile #viewJogador .pm-retro-body{padding-bottom:0}
+html.is-mobile #viewJogador .pm-retro-body:has(> .pm-retro-cols) > :nth-child(6){margin-top:0!important}
+
+/* 0.4.18 — Scouting removido também da ficha de jogador de outras equipas (pedidos de relatório rápido/completo) */
+html.is-mobile #pmScoutingBox{display:none!important}
+
+/* 0.4.18 — ficha de jogador de OUTRA equipa (sem carga de trabalho; com o painel de negociação no fim) */
+html.is-mobile #viewJogador .pm-retro-body:has(> .pm-retro-cols) > #pmExternalTransferBox{grid-column:1 / -1!important;grid-row:auto!important;margin-top:4px!important}
+html.is-mobile #viewJogador .pm-retro-body:has(> .pm-retro-cols):not(:has(> .helptext)) > .pm-retro-subline:nth-child(3){grid-column:3;grid-row:auto;margin-top:0!important}
+
+/* 0.4.19 — a ficha de jogador ocupa o ecrã todo: sem a tira de separadores do ecrã de onde se veio (Classificação, Plantel…) */
+html.hm-lite[data-hm-view="jogador"] #hmSeg{display:none!important}
+
+/* 0.4.19 — painel "Negociar com …" compacto, na coluna da direita da ficha (3 linhas + botão) */
+html.is-mobile #viewJogador .pm-retro-body:has(> .pm-retro-cols) > #pmExternalTransferBox{grid-column:3!important;grid-row:5 / span 5!important;margin-top:2px!important;align-self:start}
+html.is-mobile #pmExternalTransferBox .eyebrow{font-size:11px!important;margin:0 0 2px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.is-mobile #pmExternalTransferBox .pm-postmatch-grid{display:block!important;margin:0 0 3px!important;padding:0!important}
+html.is-mobile #pmExternalTransferBox .pm-postmatch-grid > div{display:flex!important;justify-content:space-between;align-items:baseline;gap:6px;padding:0!important;margin:0!important;border:0!important;background:none!important;box-shadow:none!important;border-radius:0!important;font-size:12px!important;line-height:1.35!important;text-align:left!important}
+html.is-mobile #pmExternalTransferBox .pm-postmatch-grid > div br{display:none}
+html.is-mobile #pmExternalTransferBox .pm-postmatch-grid > div b{font-weight:600;color:var(--text-muted,#9aa6b8);font-size:12px!important}
+html.is-mobile #pmExternalTransferBox .btn{width:100%;margin-top:3px!important;padding:6px 8px!important;min-height:0!important;height:32px;font-size:13px!important;line-height:1.1}
+html.is-mobile #pmExternalTransferBox .helptext{display:none!important}
+
+/* 0.4.20 — Janela de proposta ("Fazer proposta"): cabe no ecrã sem deslizar (proposta e impacto lado a lado) */
+html.is-mobile #nmOverlay{padding:4px calc(env(safe-area-inset-right,0px) + 6px) 4px calc(env(safe-area-inset-left,0px) + 6px)!important}
+html.is-mobile #nmOverlay .nm-modal{max-height:calc(100dvh - 8px)!important;padding:6px 10px 8px!important;border-radius:12px!important}
+html.is-mobile #nmOverlay .nm-head{padding:4px 34px 4px 10px!important;gap:8px!important;border-radius:10px!important}
+html.is-mobile #nmOverlay .nm-crest{width:34px!important;height:34px!important}
+html.is-mobile #nmOverlay .nm-crest-img{width:28px!important;height:28px!important}
+html.is-mobile #nmOverlay .nm-head h1{font-size:16px!important;line-height:1.15}
+html.is-mobile #nmOverlay .nm-head p{font-size:12px!important;margin:0!important}
+html.is-mobile #nmOverlay .nm-x{top:2px!important;right:6px!important}
+html.is-mobile #nmOverlay .nm-stepper{flex-wrap:nowrap!important;gap:4px!important;margin-top:4px!important}
+html.is-mobile #nmOverlay .nm-st{padding:3px 8px!important;gap:5px!important;font-size:12.5px!important;white-space:nowrap}
+html.is-mobile #nmOverlay .nm-st .n{width:18px!important;height:18px!important;font-size:11px!important}
+html.is-mobile #nmOverlay .nm-bar{flex:0 0 12px!important}
+html.is-mobile #nmOverlay .nm-tabs{gap:4px!important;margin-left:auto!important}
+html.is-mobile #nmOverlay .nm-tab{padding:4px 10px!important;font-size:12.5px!important;white-space:nowrap}
+html.is-mobile #nmOverlay .nm-grid{grid-template-columns:1.2fr 1fr!important;gap:6px!important;margin-top:4px!important}
+html.is-mobile #nmOverlay .nm-box{padding:6px 10px!important;border-radius:10px!important;min-width:0}
+html.is-mobile #nmOverlay .nm-box h2{font-size:11px!important;margin:0 0 3px!important}
+html.is-mobile #nmOverlay .nm-big{font-size:24px!important;line-height:1.1}
+html.is-mobile #nmOverlay .nm-big small{font-size:13px!important}
+html.is-mobile #nmOverlay .nm-row{gap:6px!important;flex-wrap:nowrap!important}
+html.is-mobile #nmOverlay .nm-adj{width:30px!important;height:30px!important;font-size:17px!important;flex:none}
+html.is-mobile #nmOverlay .nm-mini{font-size:11.5px!important;line-height:1.25}
+html.is-mobile #nmOverlay .nm-railwrap{margin:22px 0 40px!important}
+html.is-mobile #nmOverlay .nm-mk{font-size:10px!important}
+html.is-mobile #nmOverlay .nm-chips{gap:4px!important;flex-wrap:nowrap!important}
+html.is-mobile #nmOverlay .nm-chip{padding:4px 6px!important;font-size:12px!important;white-space:nowrap;flex:1 1 0;min-width:0}
+html.is-mobile #nmOverlay .nm-seg button{padding:5px 12px!important;font-size:12.5px!important}
+html.is-mobile #nmOverlay .nm-kv{padding:2px 0!important;font-size:12.5px!important;gap:6px!important}
+html.is-mobile #nmOverlay .nm-budget{margin:3px 0 4px!important}
+html.is-mobile #nmOverlay .nm-note{margin-top:4px!important;padding:4px 8px!important;font-size:12px!important}
+html.is-mobile #nmOverlay .nm-details{margin-top:4px!important;padding:4px 8px!important;font-size:12px!important}
+html.is-mobile #nmOverlay .nm-err{font-size:12px!important;min-height:0!important;margin-top:2px!important;padding:4px 8px!important}
+html.is-mobile #nmOverlay .nm-foot{padding-top:6px!important;margin-top:6px!important;gap:8px!important;flex-wrap:nowrap!important}
+html.is-mobile #nmOverlay .nm-sum{font-size:12.5px!important;line-height:1.25;flex:1 1 auto;min-width:0}
+html.is-mobile #nmOverlay .nm-btn{padding:7px 12px!important;font-size:13px!important;white-space:nowrap}
+html.is-mobile #nmOverlay .nm-btn.p{padding:9px 18px!important;font-size:15px!important;margin-left:auto}
+html.is-mobile #nmOverlay #nmBox{gap:6px!important;display:flex!important;flex-direction:column}
+html.is-mobile #nmOverlay .nm-railwrap{margin:22px 0 36px!important}
+html.is-mobile #nmOverlay .nm-stepper{margin-top:0!important}
+html.is-mobile #nmOverlay .nm-grid{margin-top:0!important}
+html.is-mobile #nmOverlay .nm-foot{margin-top:0!important}
+
+/* ---- 0.4.21: sem "Histórico" de eventos do clube; envelope maior; ecrã "Carreira" do treinador ---- */
+html.is-mobile .hub-nav-btn[data-view="historico"]{display:none!important}
+#hmMail::before{content:"";position:absolute;inset:-6px -6px -6px -6px}
+html.is-mobile #viewCarreira > .panel > .panel-head{display:none!important}
+html.is-mobile #viewCarreira:not(.hm-carr-mais) > .panel > .panel-body > :not(#hmCarr){display:none!important}
+html.is-mobile #viewCarreira.hm-carr-mais > .panel > .panel-body > #careerCharts{display:none!important}
+html.is-mobile #viewCarreira > .panel > .panel-body{padding:6px 8px 12px!important;overflow-y:auto!important;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+html.is-mobile #viewCarreira > .panel > .panel-body::-webkit-scrollbar{display:none}
+#hmCarr{display:flex;flex-direction:column;gap:6px;margin-bottom:8px}
+#hmCarr .hc-top{display:flex;align-items:center;gap:6px}
+#hmCarr .hc-nome{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.2}
+#hmCarr .hc-nome b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hmCarr .hc-nome small{font-size:11px;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hmCarr .hc-top button{flex:none;height:30px;padding:0 12px;font-size:12px;font-weight:700;font-family:inherit;color:var(--text,#fff);background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);border-radius:9px;touch-action:manipulation}
+#hmCarr .hc-top button.on{background:rgba(255,255,255,.28)}
+#hmCarr .hc-kpis{display:grid;grid-template-columns:1.5fr repeat(7,1fr);gap:5px}
+#hmCarr .hc-k{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:5px 2px;border-radius:9px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);line-height:1.1;min-width:0}
+#hmCarr .hc-k b{font-size:17px;font-weight:800}
+#hmCarr .hc-k span{font-size:9.5px;opacity:.7;text-align:center;margin-top:2px}
+#hmCarr .hc-big b{font-size:24px;color:#6fe39a}
+#hmCarr .hc-ouro b{color:#f5c542}
+#hmCarr .hc-cols{display:grid;grid-template-columns:1fr 1.5fr;gap:8px;align-items:start}
+#hmCarr h4{margin:0 0 4px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.65}
+#hmCarr .hc-tit{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px}
+#hmCarr .hc-tit li{display:flex;flex-direction:column;padding:4px 7px;border-radius:8px;background:rgba(245,197,66,.1);border:1px solid rgba(245,197,66,.25);font-size:12px;line-height:1.2}
+#hmCarr .hc-tit small{font-size:10.5px;opacity:.75}
+#hmCarr .vazio{opacity:.6;font-size:12px;background:none;border:0;padding:4px 0}
+#hmCarr .hc-tab{width:100%;border-collapse:collapse;font-size:12px}
+#hmCarr .hc-tab th{font-size:10px;text-align:left;opacity:.6;font-weight:600;padding:2px 4px}
+#hmCarr .hc-tab td{padding:3px 4px;border-top:1px solid rgba(255,255,255,.08);white-space:nowrap}
+#hmCarr .hc-tab td:nth-child(2){white-space:normal}
+#hmCarr .hc-tab tr.on td{background:rgba(111,227,154,.1)}
+@media (max-height:330px){
+  #hmCarr .hc-k b{font-size:14px}#hmCarr .hc-big b{font-size:19px}#hmCarr .hc-k span{font-size:8.5px}
+  #hmCarr .hc-top button{height:26px}
+}
+
+/* ---- 0.4.22: relatórios sem repetições: o texto solto por cima (.rep-prev) e o bloco "Em resumo" saem ---- */
+html.is-mobile .rep-prev,html.is-mobile .rep-resumo{display:none!important}
+
+/* ---- 0.4.24: ecrã Hoje renovado: prova e jornada/fase sempre visíveis, faixa de todas as provas, saldo clicável, sem Condição ---- */
+html.hm-lite .hm-h-poster{position:relative;overflow:hidden;background:radial-gradient(120% 90% at 50% 0%,rgba(46,211,155,.20),transparent 62%),linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.16);box-shadow:0 8px 28px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.12)}
+html.hm-lite .hm-h-poster .rs2-team img,html.hm-lite .hm-h-poster .rs2-team svg{filter:drop-shadow(0 4px 8px rgba(0,0,0,.45))}
+html.hm-lite .hm-h-poster .rs2-comp-nome{order:0;display:flex!important;flex-direction:column;align-items:center;gap:1px;-webkit-line-clamp:unset!important;overflow:visible!important;max-width:100%;white-space:normal;line-height:1.15}
+html.hm-lite .hm-h-poster .rs2-comp-nome b{font-size:11.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--text-muted,#9aa6b8)}
+html.hm-lite .hm-h-poster .rs2-comp-nome em{font-style:normal;font-size:16px;font-weight:800;color:var(--text,#fff)}
+html.hm-lite .hm-h-poster .rs2-count{font-size:22px;text-shadow:0 0 18px rgba(46,211,155,.55)}
+html.hm-lite .hm-h-poster .rs2-local{display:block!important}
+html.hm-lite .hm-h-chips{display:flex;gap:6px;flex:none;align-items:stretch}
+.hm-comps{flex:1 1 auto;min-width:0;display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.hm-comps::-webkit-scrollbar{display:none}
+.hm-comps.more{-webkit-mask-image:linear-gradient(90deg,#000 86%,transparent);mask-image:linear-gradient(90deg,#000 86%,transparent)}
+.hm-cp{flex:0 0 auto;scroll-snap-align:start;display:flex;align-items:center;gap:7px;min-width:136px;max-width:190px;height:52px;padding:4px 10px 4px 7px;box-sizing:border-box;text-align:left;font-family:inherit;color:var(--text,#fff);background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-left:3px solid #2ed39b;border-radius:12px;touch-action:manipulation;cursor:pointer}
+.hm-cp.on{background:rgba(46,211,155,.14);border-color:rgba(46,211,155,.55)}
+.hm-cp.st-campea{border-left-color:#f5c542}
+.hm-cp.st-afastada,.hm-cp.st-terminada{border-left-color:#8791a3;opacity:.7}
+.hm-cp i{flex:none;width:30px;height:30px;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:20px;border-radius:50%;background:rgba(255,255,255,.1)}
+.hm-cp i img{max-width:24px;max-height:24px;object-fit:contain}
+.hm-cp span{min-width:0;display:flex;flex-direction:column;line-height:1.15}
+.hm-cp b{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hm-cp small{font-size:11.5px;color:var(--text-muted,#9aa6b8);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.hm-cp-vazio{align-self:center;font-size:13px;color:var(--text-muted,#9aa6b8)}
+.hm-saldo{flex:none;position:relative;display:flex;flex-direction:column;justify-content:center;gap:1px;height:52px;padding:4px 22px 4px 11px;box-sizing:border-box;text-align:left;font-family:inherit;color:var(--text,#fff);background:linear-gradient(160deg,rgba(46,211,155,.20),rgba(46,211,155,.06));border:1px solid rgba(46,211,155,.4);border-radius:12px;touch-action:manipulation;cursor:pointer}
+.hm-saldo span{font-size:11.5px;color:var(--text-muted,#9aa6b8)}
+.hm-saldo b{font-size:15px;white-space:nowrap}
+.hm-saldo em{position:absolute;right:7px;top:50%;transform:translateY(-50%);font-style:normal;font-size:18px;color:var(--text-muted,#9aa6b8)}
+@keyframes hmPulse{0%,100%{box-shadow:0 0 0 0 rgba(46,211,155,.45)}50%{box-shadow:0 0 0 7px rgba(46,211,155,0)}}
+html.hm-lite .hm-h-go{animation:hmPulse 2.6s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){html.hm-lite .hm-h-go{animation:none}}
+@media (max-height:330px){
+  .hm-cp,.hm-saldo{height:42px}
+  .hm-cp{min-width:120px;gap:5px;padding:3px 8px 3px 5px}
+  .hm-cp i{width:24px;height:24px;font-size:16px}.hm-cp i img{max-width:19px;max-height:19px}
+  .hm-cp small{-webkit-line-clamp:1}
+  .hm-cp b{font-size:12.5px}.hm-saldo b{font-size:13.5px}
+  html.hm-lite .hm-h-poster .rs2-comp-nome em{font-size:14px}
+  html.hm-lite .hm-h-poster .rs2-comp-nome b{font-size:10.5px}
+}
+html.hm-lite .hm-h-poster .rs2-comp-nome{text-transform:none!important;letter-spacing:0!important}
+html.hm-lite .hm-h-poster .rs2-comp-nome b{text-transform:uppercase!important;letter-spacing:.09em!important}
+html.hm-lite .hm-h-poster .rs2-comp-nome em{text-transform:none!important;letter-spacing:0!important;font-size:15px}
+html.hm-lite .hm-h-poster .rs2-count{font-size:18px!important;white-space:nowrap!important}
+.hm-cp{min-width:124px}
+.hm-saldo{padding:4px 18px 4px 9px}
+@media (min-height:331px){html.hm-lite .hm-h-poster .rs2-team .rs2-forma{display:flex!important;justify-content:center;margin-top:3px}}
+@media (max-height:330px){html.hm-lite .hm-h-poster .rs2-local,html.hm-lite .hm-h-poster .rs2-prova-logo{display:none!important}}
+
+/* ---- 0.4.25: cartaz do próximo jogo mais pequeno (continua o maior) e as provas em grelha de 2 colunas com mais espaço ---- */
+html.hm-lite .hm-h-poster{flex:0 0 var(--hm-poster,118px)!important;padding:6px 8px!important}
+html.hm-lite .hm-h-poster .rs2-prova-logo,html.hm-lite .hm-h-poster .rs2-local,html.hm-lite .hm-h-poster .rs2-team .rs2-forma{display:none!important}
+html.hm-lite .hm-h-poster .rs2-team img,html.hm-lite .hm-h-poster .rs2-team svg,html.hm-lite .hm-h-poster .rs2-escudo{max-height:50px!important}
+html.hm-lite .hm-h-poster .rs2-team b{font-size:12.5px!important}
+html.hm-lite .hm-h-poster .rs2-count{font-size:17px!important}
+html.hm-lite .hm-h-poster .rs2-comp-nome em{font-size:14px}
+html.hm-lite .hm-h-chips{flex:1 1 auto!important;min-height:0;align-items:stretch}
+.hm-comps{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:min-content;align-content:start;gap:6px;overflow-x:hidden!important;overflow-y:auto;scroll-snap-type:none;-webkit-mask-image:none!important;mask-image:none!important}
+.hm-comps.more{-webkit-mask-image:linear-gradient(180deg,#000 82%,transparent)!important;mask-image:linear-gradient(180deg,#000 82%,transparent)!important}
+.hm-cp{min-width:0!important;max-width:none!important;width:100%;height:46px}
+.hm-saldo{align-self:flex-start;height:46px}
+@media (max-height:330px){
+  html.hm-lite .hm-h-poster{flex:0 0 var(--hm-poster,84px)!important;padding:4px 6px!important}
+  html.hm-lite .hm-h-poster .rs2-team img,html.hm-lite .hm-h-poster .rs2-team svg,html.hm-lite .hm-h-poster .rs2-escudo{max-height:34px!important}
+  html.hm-lite .hm-h-poster .rs2-count{font-size:15px!important}
+  html.hm-lite .hm-h-poster .rs2-comp-nome b{display:none}
+  html.hm-lite .hm-h-poster .rs2-team b{font-size:11.5px!important}
+  .hm-cp,.hm-saldo{height:38px}
+}
+
+/* 0.4.25 (ajuste): provas com texto mais legível na grelha */
+.hm-cp{gap:5px;padding:3px 6px 3px 5px;height:46px}
+.hm-cp i{width:24px;height:24px;font-size:16px;background:none}
+.hm-cp i img{max-width:24px;max-height:24px}
+.hm-cp b{font-size:12.5px}
+.hm-cp small{font-size:10.5px;line-height:1.1;-webkit-line-clamp:2}
+.hm-saldo{padding:4px 8px}
+@media (max-height:330px){ .hm-cp small{-webkit-line-clamp:1} .hm-cp{align-items:center} }
+
+/* ---- 0.4.26: os rectângulos das provas (e o saldo) enchem sempre todo o espaço por baixo do cartaz ---- */
+html.hm-lite .hm-h-chips{display:flex;flex:1 1 auto!important;min-height:0;align-items:stretch}
+.hm-comps{flex:1 1 auto;min-height:0;min-width:0;align-content:stretch!important;grid-auto-rows:minmax(var(--hm-rowmin,44px),1fr)!important}
+.hm-comps .hm-cp,.hm-comps .hm-saldo{height:auto!important;min-height:0;align-self:stretch}
+.hm-comps .hm-saldo{width:100%;box-sizing:border-box;justify-content:center}
+/* 0.4.26: informação de cada prova sempre legível (sem reticências) */
+.hm-comps .hm-cp b{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.12}
+.hm-comps .hm-cp small{display:block;-webkit-line-clamp:unset;overflow:visible;line-height:1.12}
+.hm-comps .hm-cp span{justify-content:center}
+.hm-comps .hm-cp,.hm-comps .hm-saldo{padding-top:3px;padding-bottom:3px}
+.hm-comps{grid-auto-rows:minmax(min-content,1fr)!important}
+@media (max-height:330px){ .hm-comps .hm-cp small{-webkit-line-clamp:unset} }
+
+
+/* ---- 0.4.28: Finanças com gráficos (um de cada vez, com separadores) e Patrocínios compactos ---- */
+html.hm-lite #financeCharts{display:block!important}
+html.hm-lite #financeCharts .hm-gtabs{display:flex;gap:4px;margin:0 0 4px}
+html.hm-lite #financeCharts .hm-gtabs button{flex:1 1 0;min-width:0;padding:4px 4px;font:700 13px/1.15 inherit;font-family:inherit;color:var(--text-muted,#9aa6b8);background:rgba(255,255,255,.05);border:1px solid var(--glass-border,rgba(255,255,255,.1));border-radius:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;touch-action:manipulation}
+html.hm-lite #financeCharts .hm-gtabs button.on{color:var(--text,#fff);background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.3)}
+html.hm-lite #financeCharts .graf-grelha-cartoes{display:block;margin:0}
+html.hm-lite #financeCharts .graf-grelha-cartoes > .hm-gc-off{display:none!important}
+html.hm-lite #financeCharts .graf-titulo,html.hm-lite #financeCharts .graf > div.helptext,html.hm-lite #financeCharts .graf-tabela{display:none!important}
+html.hm-lite #financeCharts .graf-legenda{margin:0 0 2px;font-size:13px;gap:12px}
+html.hm-lite #financeCharts .graf-svg{max-height:150px;width:100%;margin:0 auto}
+html.hm-lite #financeCharts .graf-eixo{font-size:15.5px}
+
+/* Patrocínios: tabela compacta que cabe na largura e na altura (botões Negociar/Rescindir sempre visíveis) */
+html.hm-lite #viewDirecao .subtab-pane[data-pane="patrocinios"] table.stat-list{width:100%;table-layout:auto;font-size:13.5px;border-collapse:collapse}
+html.hm-lite #viewDirecao .subtab-pane[data-pane="patrocinios"] table.stat-list th{padding:3px 4px;font-size:11.5px;letter-spacing:0;line-height:1.1;white-space:normal}
+html.hm-lite #viewDirecao .subtab-pane[data-pane="patrocinios"] table.stat-list td{padding:2px 4px;line-height:1.12;vertical-align:middle;overflow-wrap:anywhere}
+html.hm-lite #viewDirecao .subtab-pane[data-pane="patrocinios"] table.stat-list:not(.pat-tab-prop) td:nth-child(2) > div.helptext:first-of-type{display:none}
+html.hm-lite #viewDirecao .subtab-pane[data-pane="patrocinios"] table.stat-list td .helptext{font-size:11.5px;margin:0}
+html.hm-lite #viewDirecao .subtab-pane[data-pane="patrocinios"] table.stat-list .btn{padding:3px 8px;font-size:13px;line-height:1.2;min-height:0;white-space:nowrap}
+html.hm-lite #viewDirecao .subtab-pane[data-pane="patrocinios"] > .eyebrow{margin:0 0 3px!important;font-size:12px;line-height:1.1}
+html.hm-lite #viewDirecao .subtab-pane[data-pane="patrocinios"] .helptext.hm-long{display:none!important}
+html.hm-lite #viewDirecao .subtab-pane[data-pane="patrocinios"] .btn.pat-procurar{padding:5px 9px;font-size:13px;min-height:0}
+@media (max-height:340px){
+  html.hm-lite #financeCharts .graf-svg{max-height:108px}
+  html.hm-lite #financeCharts .hm-gtabs button{padding:2px 3px;font-size:12px}
+  html.hm-lite #financeCharts .graf-legenda{font-size:12px}
+}
+html.hm-lite #viewDirecao .subtab-pane[data-pane="patrocinios"] table.stat-list td:nth-child(3),
+html.hm-lite #viewDirecao .subtab-pane[data-pane="patrocinios"] table.stat-list td:nth-child(4){white-space:nowrap}
+@media (max-height:340px){
+  html.hm-lite #viewDirecao .subtab-pane[data-pane="patrocinios"] table.stat-list:not(.pat-tab-prop){font-size:12.5px}
+  html.hm-lite #viewDirecao .subtab-pane[data-pane="patrocinios"] table.stat-list:not(.pat-tab-prop) td{white-space:nowrap;padding:1px 4px}
+  html.hm-lite #viewDirecao .subtab-pane[data-pane="patrocinios"] table.stat-list:not(.pat-tab-prop) th:nth-child(5),
+  html.hm-lite #viewDirecao .subtab-pane[data-pane="patrocinios"] table.stat-list:not(.pat-tab-prop) td:nth-child(5){display:none}
+  html.hm-lite #viewDirecao .subtab-pane[data-pane="patrocinios"] table.stat-list:not(.pat-tab-prop) .btn{padding:1px 8px;font-size:12.5px}
+  html.hm-lite #viewDirecao .subtab-pane[data-pane="patrocinios"] table.stat-list th{white-space:nowrap}
+}
+
+/* =====================================================================================================
+   0.4.29 — Direção: confiança e objetivos logo na primeira página, objetivos legíveis (sem corte com "…")
+   ===================================================================================================== */
+html.is-mobile #viewDirecao div:has(> .pres-obj){grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important}
+html.is-mobile #viewDirecao .pres-obj{flex-direction:column;gap:2px!important;padding:5px 8px!important;margin:0!important;line-height:1.2}
+html.hm-lite #viewDirecao .pres-obj.hm-long,html.hm-lite #viewDirecao .pres-obj.hm-long:not(.hm-open){display:flex!important;-webkit-line-clamp:unset!important;line-clamp:unset!important;overflow:visible!important}
+html.is-mobile #viewDirecao .pres-obj > span,html.hm-lite #viewDirecao .pres-obj > span.hm-long,html.hm-lite #viewDirecao .pres-obj > span.hm-long:not(.hm-open){display:block!important;-webkit-line-clamp:unset!important;line-clamp:unset!important;overflow:visible!important;font-size:13px}
+html.is-mobile #viewDirecao .pres-obj > span > b{font-size:13.5px}
+html.is-mobile #viewDirecao .pres-obj .helptext{display:block!important;font-size:12px!important;line-height:1.2}
+html.is-mobile #viewDirecao .pres-obj > b{font-size:12.5px;white-space:normal!important}
+html.hm-lite #viewDirecao .eyebrow.hm-long{display:block!important;-webkit-line-clamp:unset!important;overflow:visible!important}
+@media (max-height:345px){
+  html.is-mobile #viewDirecao .pres-obj .helptext{display:none!important}
+  html.is-mobile #viewDirecao .pres-obj{padding:3px 6px!important;gap:1px!important}
+  html.is-mobile #viewDirecao .pres-obj > span,html.hm-lite #viewDirecao .pres-obj > span.hm-long,html.hm-lite #viewDirecao .pres-obj > span.hm-long:not(.hm-open){font-size:12px!important;line-height:1.15!important}
+  html.is-mobile #viewDirecao .pres-obj > span > b{font-size:12.5px!important}
+  html.is-mobile #viewDirecao .pres-obj > b{font-size:11.5px!important;line-height:1.1}
+  html.hm-lite #viewDirecao .subtab-pane[data-pane="direcao"] > .eyebrow{font-size:11px!important;line-height:1.1!important;margin:0 0 2px!important;padding:0!important}
+  html.hm-lite #viewDirecao .subtab-pane[data-pane="direcao"] > .market-status{margin:0 0 4px!important;padding:0!important;font-size:13px!important}
+  html.hm-lite #hmHead > #hmSeg > button{font-size:11.5px!important;padding:5px 1px!important;letter-spacing:-.3px}
+}
+
+/* =====================================================================================================
+   0.4.30 — Calendário no Clube (J nos dias de jogo, escudo do adversário), Estatísticas compactas, botão "Ir para o Jogo"
+   ===================================================================================================== */
+html.is-mobile #viewCalendario .calcell{position:relative}
+html.is-mobile #viewCalendario .calj{display:block;position:absolute;right:3px;top:50%;transform:translateY(-50%);padding:0 6px;font-size:13px;font-weight:800;line-height:18px;color:#06251a;background:var(--accent-strong,#2ed39b);border-radius:6px}
+html.is-mobile #viewCalendario .calcell-hoje .calj,html.is-mobile #viewCalendario .calcell-sel .calj{box-shadow:0 0 0 1px rgba(255,255,255,.5)}
+html.is-mobile #calendarioBody .cal-detalhe{font-size:14px;line-height:1.25}
+html.is-mobile #calendarioBody .cal-jlin{gap:8px;margin-top:5px}
+html.is-mobile #calendarioBody .cal-jcrest .rep-crest,html.is-mobile #calendarioBody .cal-jcrest > *{width:38px!important;height:38px!important}
+html.is-mobile #calendarioTabs .tactic-btn{min-height:38px!important;padding:8px 12px!important}
+html.is-mobile #calendarioBody .calcell .calchip{display:none!important}
+
+/* Estatísticas: duas colunas, uma linha por jogador, letra pequena */
+html.is-mobile #statsGrid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:2px 14px!important;align-items:start}
+html.is-mobile #statsGrid > div{min-width:0;margin:0!important}
+html.is-mobile #statsGrid .eyebrow{font-size:11.5px!important;line-height:1.15!important;margin:2px 0 2px!important;letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.is-mobile #statsGrid table.stat-list{table-layout:fixed;width:100%;font-size:13px!important;line-height:1.15;margin:0!important}
+html.is-mobile #statsGrid table.stat-list th,html.is-mobile #statsGrid table.stat-list td{padding:2px 3px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px!important;line-height:1.15!important}
+html.is-mobile #statsGrid table.stat-list th{font-size:11px!important;letter-spacing:.03em}
+html.is-mobile #statsGrid table.stat-list th:first-child,html.is-mobile #statsGrid table.stat-list td:first-child{width:22px;padding-left:0!important}
+html.is-mobile #statsGrid table.stat-list th.num,html.is-mobile #statsGrid table.stat-list td.num{width:50px;text-align:right}
+html.is-mobile #statsGrid table.stat-list th{letter-spacing:0!important;text-overflow:clip!important}
+html.is-mobile #statsGrid table.stat-list td button,html.is-mobile #statsGrid table.stat-list td a{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom;font-size:inherit!important;line-height:inherit;padding:0!important}
+html.is-mobile #statsGrid p{font-size:12.5px!important;margin:2px 0!important}
+
+/* "Ir para o Jogo" não empurra o envelope e o calendário para fora do cartão */
+html.hm-lite .hm-h-top .hm-h-go{flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden}
+html.hm-lite .hm-h-top .hm-h-go.hm-go-long{font-size:16px;padding:0 4px;letter-spacing:-.2px}
+
+/* ===== 0.4.32 — Mercado compacto (todas as listas) ===== */
+html.is-mobile #viewMercado .market-card{grid-template-columns:minmax(0,1fr) auto auto!important;grid-template-rows:auto auto;gap:1px 8px!important;padding:5px 8px!important;margin:3px 0!important;align-items:center}
+html.is-mobile #viewMercado .market-card > :nth-child(1){grid-column:1;grid-row:1;min-width:0;font-size:14px;line-height:1.2}
+html.is-mobile #viewMercado .market-card > :nth-child(1) b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+html.is-mobile #viewMercado .market-card .market-meta{font-size:11.5px!important;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text-muted,#9aa6b8)}
+html.is-mobile #viewMercado .market-card > :nth-child(2){grid-column:2;grid-row:1;font-size:13px;font-weight:700;white-space:nowrap}
+html.is-mobile #viewMercado .market-card > :nth-child(3){grid-column:1;grid-row:2;font-size:11.5px!important;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.is-mobile #viewMercado .market-card > button{grid-column:3;grid-row:1 / span 2;min-height:30px!important;padding:2px 10px!important;font-size:12.5px!important;white-space:nowrap}
+html.is-mobile #viewMercado .market-card > button.neg-open,html.is-mobile #viewMercado .market-card > [style*="grid-column:1/-1"]{grid-column:1 / -1;grid-row:auto}
+html.is-mobile #viewMercado .market-card .helptext{font-size:11.5px!important;line-height:1.25;margin:0}
+html.is-mobile #viewMercado .eyebrow{margin:6px 0 4px!important;font-size:11px!important}
+html.is-mobile #viewMercado .helptext{font-size:12px!important;line-height:1.3;margin:2px 0 4px!important}
+html.is-mobile #viewMercado .market-status{font-size:12px!important;line-height:1.25;margin-bottom:4px!important;padding:3px 8px!important}
+html.is-mobile #viewMercado .exp-row{margin:0 0 4px!important;font-size:12px!important;gap:6px!important}
+html.is-mobile #viewMercado .fixture-row{padding:4px 8px!important;gap:2px 8px!important;font-size:12.5px!important;min-height:0!important}
+html.is-mobile #viewMercado .fixture-row b{font-size:13.5px}
+html.is-mobile #viewMercado .fixture-row .market-meta{font-size:11.5px!important;line-height:1.2}
+html.is-mobile #viewMercado .fixture-row .btn{min-height:28px!important;padding:2px 9px!important;font-size:12.5px!important}
+/* Empréstimos: linha em 2 colunas — nome/clube + estatísticas à esquerda, botões à direita */
+html.is-mobile #emprestimosBox .fixture-row{grid-template-columns:minmax(0,1fr) auto!important;grid-template-rows:auto auto;align-items:center}
+html.is-mobile #emprestimosBox .fixture-row > :nth-child(1){grid-column:1;grid-row:1}
+html.is-mobile #emprestimosBox .fixture-row > :nth-child(1) .market-meta{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.is-mobile #emprestimosBox .fixture-row > :nth-child(2){grid-column:1;grid-row:2;font-size:11.5px!important;line-height:1.25;margin:0!important;color:var(--text-muted,#9aa6b8)}
+html.is-mobile #emprestimosBox .fixture-row > :nth-child(3){grid-column:2;grid-row:1 / span 2;display:flex;flex-direction:column;gap:4px;align-items:stretch}
+html.is-mobile #emprestimosBox .fixture-row > :nth-child(3) .btn{white-space:nowrap}
+html.is-mobile #viewMercado table{font-size:12.5px}
+html.is-mobile #viewMercado table th,html.is-mobile #viewMercado table td{padding:3px 6px!important;line-height:1.2}
+
+/* ===== 0.4.32 — Competição na barra lateral da partida ===== */
+html.is-mobile .match-side-menu .side-comp{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;margin-top:auto;padding:6px 4px 2px;text-align:center}
+html.is-mobile .side-comp img{width:38px;height:38px;object-fit:contain}
+html.is-mobile .side-comp img.hidden{display:none}
+html.is-mobile .side-comp span{font-size:12px;line-height:1.2;font-weight:700;color:var(--text-muted,#c4cde0);overflow-wrap:anywhere}
+@media (max-height:340px){html.is-mobile .side-comp img{width:26px;height:26px}html.is-mobile .side-comp span{font-size:11px}}
+
+/* ===== 0.4.32 — Eliminatórias da Taça legíveis ===== */
+html.is-mobile .taca-ajuda{font-size:11.5px!important;margin:0 0 4px!important}
+html.is-mobile .taca-quadro{display:flex;flex-direction:column;gap:6px}
+html.is-mobile .taca-fase{display:grid;grid-template-columns:1fr 1fr;gap:4px 6px}
+html.is-mobile .taca-fase-t{grid-column:1 / -1;margin:6px 0 0!important;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.08);font-size:12px!important;align-self:start;justify-self:start}
+html.is-mobile .taca-fase-t.taca-fase-feita{opacity:.7}
+html.is-mobile .taca-fase > .eyebrow:not(.taca-fase-t){grid-column:1 / -1;margin:2px 0 0!important;font-size:11px!important}
+html.is-mobile .taca-jogo{display:grid!important;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important;gap:4px!important;align-items:center;padding:4px 6px!important;min-height:0!important;border-radius:8px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07)}
+html.is-mobile .taca-jogo .jr-pos{display:none!important}
+html.is-mobile .taca-jogo .jr-team-link{font-size:13.5px!important;text-decoration:none!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;padding:2px 0!important}
+html.is-mobile .taca-jogo .jr-home{text-align:right}
+html.is-mobile .taca-jogo .jr-away{text-align:left}
+html.is-mobile .taca-jogo .jr-score{font-size:13px;font-weight:800;padding:1px 8px;border-radius:6px;background:rgba(0,0,0,.28);white-space:nowrap;text-align:center}
+html.is-mobile .taca-jogo.jr-me{border-color:var(--accent,#1fbf8f);background:rgba(31,191,143,.14)}
+html.is-mobile .taca-venc{font-weight:800}
+html.is-mobile .taca-perd{opacity:.55}
+html.is-mobile .taca-jogo .jr-team-link{display:block;max-width:100%}
+
+/* ===== 0.4.33 — Capitão, livres diretos e penáltis nas Táticas (Modo simples) ===== */
+html.hm-lite #viewTaticas.hm-tat-presets #hmPresets .hm-p-cap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;flex:none}
+html.hm-lite #viewTaticas.hm-tat-presets #hmPresets .hm-p-chip{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;min-width:0;padding:5px 10px;min-height:44px;text-align:left;font-family:inherit;color:var(--text,#fff);background:rgba(255,255,255,.08);border:1px solid var(--glass-border,rgba(255,255,255,.14));border-radius:10px;overflow:hidden}
+html.hm-lite #viewTaticas.hm-tat-presets #hmPresets .hm-p-chip small{font-size:11px;line-height:1.1;color:var(--text-muted,#9aa6b8);font-weight:600}
+html.hm-lite #viewTaticas.hm-tat-presets #hmPresets .hm-p-chip b{font-size:14px;line-height:1.15;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.hm-lite #viewTaticas.hm-tat-presets #hmPresets .hm-p-chip select{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;cursor:pointer}
+html.hm-lite #viewTaticas.hm-tat-presets #hmPresets .hm-p-chip.off{opacity:.5}
+@media (max-height:345px){html.hm-lite #viewTaticas.hm-tat-presets #hmPresets{gap:5px}html.hm-lite #viewTaticas.hm-tat-presets #hmPresets .hm-p-chip{min-height:36px;padding:2px 10px}html.hm-lite #viewTaticas.hm-tat-presets #hmPresets .hm-p-chip small{font-size:10px}html.hm-lite #viewTaticas.hm-tat-presets #hmPresets .hm-p-chip b{font-size:13px}html.hm-lite #viewTaticas.hm-tat-presets #hmPresets .hm-p-row{gap:6px}html.hm-lite #viewTaticas.hm-tat-presets #hmPresets .hm-p-fino{min-height:32px;padding:4px 12px}}
+
+/* ===== 0.4.35 — Substituições ao vivo: em pista e banco lado a lado, tudo visível sem deslizar ===== */
+@media (max-height:420px){
+  html.hm-lite #viewJogo .lt-grid{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)!important;gap:8px!important}
+  html.hm-lite #viewJogo .lt-pitchcol{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);column-gap:8px;row-gap:2px;overflow:hidden!important;align-content:start}
+  html.hm-lite #viewJogo .lt-pitchcol > .lt-head{display:none!important}
+  html.hm-lite #viewJogo .lt-pitchcol > .lt-rinkwrap{grid-column:1;grid-row:1 / span 2;overflow-y:auto!important;scrollbar-width:none;min-height:0}
+  html.hm-lite #viewJogo .lt-pitchcol > .lt-sec{grid-column:2;grid-row:1;margin:0!important;display:flex;justify-content:space-between;align-items:center;font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--text-muted,#9aa6b8);padding:0 2px 2px}
+  html.hm-lite #viewJogo .lt-pitchcol > .lt-sec span:last-child{display:inline!important}
+  html.hm-lite #viewJogo .lt-pitchcol > .lt-bench{grid-column:2;grid-row:2;display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;gap:4px!important;overflow-y:auto;scrollbar-width:none;min-height:0}
+  html.hm-lite #viewJogo #ltBench .lt-chip{display:flex!important;align-items:center;gap:7px;width:100%!important;flex:none!important;box-sizing:border-box;min-height:34px!important;padding:3px 8px!important;font-size:13.5px!important;line-height:1.1;border-radius:12px;white-space:nowrap;overflow:hidden}
+  html.hm-lite #viewJogo #ltBench .lt-chip em{margin-left:auto;font-style:normal;font-size:13px}
+  html.hm-lite #viewJogo #ltBench .lt-chip .lt-fit{font-size:11.5px;opacity:.8;min-width:34px;text-align:right}
+  html.hm-lite #viewJogo #ltPlay .tp-tok{min-height:34px!important;padding-right:6px!important}
+  html.hm-lite #viewJogo .lt-opts{overflow-y:auto}
+}
+@media (max-height:345px){
+  html.hm-lite #viewJogo #ltBench .lt-chip{min-height:28px!important;padding:1px 7px!important;font-size:13px!important}
+  html.hm-lite #viewJogo #ltPlay{gap:3px!important}
+  html.hm-lite #viewJogo #ltPlay .tp-tok{min-height:28px!important}
+  html.hm-lite #viewJogo #ltPlay .tp-sh{width:24px!important;height:24px!important;font-size:12.5px!important}
+  html.hm-lite #viewJogo .lt-pitchcol > .lt-bench{gap:3px!important}
+}
+@media (max-height:420px) and (max-width:720px){
+  html.hm-lite #viewJogo .lt-grid{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)!important;gap:6px!important}
+  html.hm-lite #viewJogo .lt-pitchcol{column-gap:5px}
+  html.hm-lite #viewJogo #ltBench .lt-chip{gap:4px;padding:1px 5px!important;font-size:12.5px!important}
+  html.hm-lite #viewJogo #ltBench .lt-chip em{font-size:11.5px}
+  html.hm-lite #viewJogo #ltBench .lt-chip .lt-fit{font-size:10px;min-width:0}
+  html.hm-lite #viewJogo #ltBench .lt-chip .tp-dot{flex:none}
+  html.hm-lite #viewJogo #ltPlay .tp-nm{margin-right:0!important;font-size:12.5px!important}
+  html.hm-lite #viewJogo #ltPlay .tp-ov{display:none!important}
+  html.hm-lite #viewJogo #ltPlay .tp-cb{width:26px!important}
+  html.hm-lite #viewJogo .lt-actions .btn{font-size:11.5px!important;padding:5px 4px!important;white-space:nowrap}
+  html.hm-lite #viewJogo .lt-opts .tactic-btn{font-size:11.5px!important;letter-spacing:-.03em}
+}
+@media (max-height:420px) and (max-width:720px){ html.hm-lite #viewJogo #liveMentalidadeRow2 .tactic-btn{font-size:10.5px!important;letter-spacing:-.05em;text-overflow:clip} }
+
+/* ===== 0.4.36 — Amigáveis no telemóvel ===== */
+html.is-mobile #calFormBox.hm-sheet{position:fixed!important;z-index:60;left:92px;right:8px;top:8px;bottom:8px;width:auto!important;overflow-y:auto;padding:10px 12px!important;margin:0!important;background:#111b34;border:1px solid rgba(255,255,255,.2);border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.6);box-sizing:border-box}
+html.is-mobile #calFormBox.hm-sheet.hm-sheet-off{display:none!important}
+html.is-mobile #calFormBox .hm-sheet-x{float:right;margin:0 0 4px 8px;padding:5px 12px;min-height:34px;font:inherit;font-size:13.5px;font-weight:700;color:var(--text,#fff);background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:10px}
+html.is-mobile #calFormBox.hm-sheet .cal-detalhe > b{font-size:15px}
+html.is-mobile #calFormBox.hm-sheet .cal-modos{display:flex;gap:6px;margin:6px 0;flex-wrap:wrap}
+html.is-mobile #calFormBox.hm-sheet .cal-modos .btn{padding:6px 10px!important;min-height:34px!important;font-size:13.5px!important}
+html.is-mobile #calFormBox.hm-sheet .cal-form{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;align-items:end}
+html.is-mobile #calFormBox.hm-sheet .cal-form label{font-size:12.5px;color:var(--text-muted,#9aa6b8)}
+html.is-mobile #calFormBox.hm-sheet .cal-form select{width:100%;min-height:38px;font-size:15px;margin-top:2px}
+html.is-mobile #calFormBox.hm-sheet .cal-form .helptext{grid-column:1 / -1;font-size:12px!important;line-height:1.3;margin:0!important}
+html.is-mobile #calFormBox.hm-sheet .cal-form .cal-enviar{grid-column:1 / -1;min-height:42px;font-size:15px}
+/* Convite por e-mail */
+.hm-conv{display:flex;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap}
+.hm-conv .btn{min-height:42px;padding:6px 18px;font-size:15px;font-weight:700}
+.hm-conv-msg{font-size:14px;color:var(--text-muted,#9aa6b8)}
+html.is-mobile #calFormBox.hm-sheet .cal-detalhe{border:0!important;background:none!important;padding:0!important;box-shadow:none!important;margin:0!important}
+
+/* 0.4.37 — Staff no telemóvel (separador do Clube): tabela compacta, botões sempre à vista, janela de candidatos sem sair do ecrã */
+html.is-mobile #staffContent{font-size:12.5px}
+html.is-mobile #staffContent .helptext{font-size:12px}
+html.is-mobile #staffContent table{font-size:12.5px;width:100%}
+html.is-mobile #staffContent th,html.is-mobile #staffContent td{padding:5px 5px!important}
+html.is-mobile #staffContent th{font-size:10.5px!important}
+html.is-mobile #staffContent tr > :nth-child(3),html.is-mobile #staffContent tr > :nth-child(6){display:none}
+html.is-mobile #staffContent td:last-child{white-space:nowrap}
+html.is-mobile #staffContent .btn{min-height:34px;padding:4px 10px;font-size:12.5px;margin:1px 0}
+html.is-mobile #staffOverlay{padding:4px!important;align-items:stretch}
+html.is-mobile #staffOverlay .nm-modal{max-width:none!important;max-height:calc(100dvh - 8px)!important;padding:6px 8px 8px!important;border-radius:12px!important;display:flex;flex-direction:column;overflow-y:auto!important;-webkit-overflow-scrolling:touch}
+html.is-mobile #staffOverlay .nm-box{padding:6px 10px!important;margin-bottom:6px!important;border-radius:10px!important;font-size:13px}
+html.is-mobile #staffOverlay .nm-box .helptext{font-size:11.5px;margin-top:2px!important}
+html.is-mobile #staffOverlay .nm-box:has(table){flex:1 1 auto;min-height:0;max-height:none!important;overflow:auto!important;-webkit-overflow-scrolling:touch}
+html.is-mobile #staffOverlay table{font-size:12px}
+html.is-mobile #staffOverlay th,html.is-mobile #staffOverlay td{padding:4px 3px!important}
+html.is-mobile #staffOverlay th{font-size:10px!important;position:sticky;top:0;background:#1a2236;z-index:2}
+html.is-mobile #staffOverlay tr > :nth-child(2),html.is-mobile #staffOverlay tr > :nth-child(3){display:none}
+html.is-mobile #staffOverlay td:first-child,html.is-mobile #staffOverlay td:last-child{white-space:nowrap}
+html.is-mobile #staffOverlay .btn{min-height:34px;padding:4px 7px;font-size:12px}
+html.is-mobile #staffOverlay td:last-child{padding-right:6px!important}
+html.is-mobile #staffOverlay .nm-foot{flex:none;padding-top:6px!important;margin-top:2px!important;gap:8px!important;flex-wrap:nowrap!important}
+html.is-mobile #staffOverlay .nm-btn{min-height:40px}
+
+/* 0.4.39 — Staff: janelas "Fim de contrato", "Cobiça" e "Proposta" compactas; os botões ficam sempre visíveis (rodapé fixo) */
+html.is-mobile #staffOverlay .nm-head{margin:0 0 4px!important;padding:5px 10px!important;display:block}
+html.is-mobile #staffOverlay .nm-head h3{margin:0!important;font-size:15px!important;line-height:1.2}
+html.is-mobile #staffOverlay .nm-head p{margin:2px 0 0!important;font-size:12px!important;line-height:1.25}
+html.is-mobile #staffOverlay .nm-kv{padding:3px 0!important;font-size:12.5px!important;min-height:0!important}
+html.is-mobile #staffOverlay .nm-box > .helptext{margin-top:4px!important;font-size:11.5px!important;line-height:1.25}
+html.is-mobile #staffOverlay .nm-foot{position:sticky;bottom:0;background:#141b2d;z-index:3}
+html.is-mobile #staffOverlay .nm-foot .nm-btn{padding:6px 12px;font-size:13px;min-height:38px}
+
+
+/* ===== 0.4.40 — Jogo ao vivo: nomes não passam por cima do OVR, tira do relato sempre visível, rotação ===== */
+html.hm-lite #viewJogo #ltPlay .tp-ov{width:22px;text-align:right}
+html.hm-lite #viewJogo #ltPlay .tp-nm{margin-right:28px!important}
+html.hm-lite #viewJogo #ltPlay .tp-nm{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+html.hm-lite #viewJogo #ltPlay .tp-tok{overflow:hidden}
+html.hm-lite #viewJogo #ltBench .lt-chip .hm-nm{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.hm-lite #viewJogo #ltBench .lt-chip em,html.hm-lite #viewJogo #ltBench .lt-chip .lt-fit{flex:none;margin-left:0}
+html.hm-lite #viewJogo #ltBench .lt-chip .lt-fit{min-width:36px}
+@media (max-height:420px) and (max-width:720px){html.hm-lite #viewJogo #ltPlay .tp-nm{margin-right:0!important}}
+html.is-mobile .last-commentary{white-space:nowrap;text-overflow:ellipsis}
+@media (max-height:345px){
+  html.hm-lite #viewJogo #ltPlay .tp-nm{margin-right:24px!important}
+  html.hm-lite #viewJogo .lt-opts{gap:3px!important}
+  html.hm-lite #viewJogo .lt-opts .tactic-btn{min-height:30px!important;padding-top:2px!important;padding-bottom:2px!important}
+  html.hm-lite #viewJogo .lt-opts .eyebrow,html.hm-lite #viewJogo .lt-opts h4,html.hm-lite #viewJogo .lt-opts .lt-sec{margin:0!important;line-height:1.1}
+  html.hm-lite #viewJogo .lt-actions .btn{min-height:30px!important;padding-top:3px!important;padding-bottom:3px!important}
+}
+
+/* marcador de golo (bola) e cartões à frente do nome, sempre visíveis; só o apelido é cortado */
+html.hm-lite #viewJogo #ltPlay .tp-nm{display:flex!important;align-items:center;gap:3px}
+html.hm-lite #viewJogo #ltPlay .tp-nm .hm-nm2{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.hm-lite #viewJogo #ltPlay .tp-nm .lt-g{order:-1;flex:none;margin:0!important;font-size:15px;line-height:1;color:#fff;filter:none!important}
+
+/* ===== 0.4.40b — Táticas ao vivo: ordem GR → defesas → avançados e nomes legíveis ===== */
+html.hm-lite #viewJogo #ltPlay .tp-tok-GR{order:0!important}
+html.hm-lite #viewJogo #ltPlay .tp-tok-D{order:1!important}
+html.hm-lite #viewJogo #ltPlay .tp-tok-A{order:2!important}
+html.hm-lite #viewJogo #ltBench .lt-chip:has(.tp-dot-GR){order:0}
+html.hm-lite #viewJogo #ltBench .lt-chip:has(.tp-dot-D){order:1}
+html.hm-lite #viewJogo #ltBench .lt-chip:has(.tp-dot-A){order:2}
+html.hm-lite #viewJogo #ltBench{display:flex;flex-direction:column}
+/* barra de forma passa para o fundo da linha: liberta ~44px para o nome */
+html.hm-lite #viewJogo #ltPlay .tp-cb{position:absolute!important;order:0;left:10px;right:10px;bottom:3px;width:auto!important;height:3px!important;margin:0!important}
+html.hm-lite #viewJogo #ltPlay .tp-tok{padding-bottom:6px!important}
+html.hm-lite #viewJogo #ltPlay .tp-ov{right:10px!important}
+html.hm-lite #viewJogo #ltPlay .tp-nm{margin-right:22px!important;font-size:14px!important}
+@media (max-height:420px) and (max-width:720px){html.hm-lite #viewJogo #ltPlay .tp-nm{margin-right:0!important;font-size:13px!important}}
+@media (max-height:345px){html.hm-lite #viewJogo #ltPlay .tp-nm{margin-right:22px!important}}
+@media (max-height:345px) and (max-width:720px){html.hm-lite #viewJogo #ltPlay .tp-nm{margin-right:0!important}}
+
+/* ===== 0.4.40c — coluna das opções um pouco mais estreita; "Pedir Desconto" sempre à vista ===== */
+@media (max-height:420px){
+  html.hm-lite #viewJogo .lt-grid{grid-template-columns:minmax(0,1.78fr) minmax(0,1fr)!important}
+}
+@media (max-height:345px){
+  html.hm-lite #viewJogo .lt-opts .lt-group{margin:0 0 3px!important;padding:0!important}
+  html.hm-lite #viewJogo .lt-label{margin:0!important;line-height:1.05!important;font-size:12px!important}
+  html.hm-lite #viewJogo .lt-opts .tactic-btn{min-height:27px!important;padding-top:1px!important;padding-bottom:1px!important}
+  html.hm-lite #viewJogo .lt-actions{margin-top:2px!important}
+  html.hm-lite #viewJogo .lt-actions .btn{min-height:28px!important}
+}
+@media (max-height:420px){html.hm-lite #viewJogo .lt-opts .tactic-btn{font-size:12.5px!important;letter-spacing:-.02em}}
+@media (max-height:420px){html.hm-lite body.modern-theme #viewJogo .lt-group .tactic-btn,html.hm-lite #viewJogo #liveMentalidadeRow2 .tactic-btn{font-size:12px!important;letter-spacing:-.03em!important}}
+
+/* ===== 0.4.40 — Carreira: propostas de outros clubes à vista ===== */
+html.is-mobile #hmCarr .hc-ofertas{margin:0 0 8px;padding:8px 10px;border:1px solid rgba(240,243,32,.55);border-radius:12px;background:rgba(240,243,32,.07)}
+html.is-mobile #hmCarr .hc-ofertas h4{margin:0 0 6px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#f0f320}
+html.is-mobile #hmCarr .hc-of{display:flex;align-items:center;gap:6px;padding:3px 0}
+html.is-mobile #hmCarr .hc-of-t{flex:1 1 auto;min-width:0;display:flex;flex-direction:column}
+html.is-mobile #hmCarr .hc-of-t b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.is-mobile #hmCarr .hc-of-t small{font-size:12px;opacity:.8}
+html.is-mobile #hmCarr .hc-of button{flex:none;min-height:34px;padding:4px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.1);color:#fff;font-size:13.5px;font-weight:700}
+html.is-mobile #hmCarr .hc-of button.p{background:linear-gradient(135deg,#4f7bff,#8b5cf6);border-color:transparent}
+html.is-mobile #hmCarr .hc-of button:disabled{opacity:.4}
+
+/* 0.4.42 — Contexto Clube / Seleção: botão no cabeçalho (mostra o cargo ativo; toque alterna) */
+#hmCtx{position:relative;flex:none;width:38px;height:36px;display:flex;align-items:center;justify-content:center;font-size:17px;line-height:1;color:var(--text,#fff);background:var(--glass-2,rgba(255,255,255,.08));border:1px solid var(--accent-strong,#2ed39b);border-radius:10px;padding:0}
+#hmCtx.hidden{display:none!important}
+#hmCtx img{width:22px;height:22px;border-radius:50%;object-fit:cover}
+#hmCtx i{position:absolute;top:-6px;right:-6px;min-width:17px;height:17px;padding:0 4px;box-sizing:border-box;font-style:normal;font-size:11px;font-weight:800;line-height:15px;text-align:center;color:#fff;background:#d33;border-radius:9px}
+html[data-ctx="selecao"] #hmHoje{display:none!important}
+html.is-mobile #selResumoPanel .card,html.is-mobile #selResumoPanel .roster{font-size:14px}
+html.is-mobile .ctx-switch{margin:2px 0 8px}
+html[data-ctx="selecao"] #hmRail [data-tab="mercado"]{display:none!important}
+/* na seleção o ecrã "Hoje" é o da seleção (sem o grande "Continuar" do clube): o botão fica no cabeçalho, com o envelope */
+html.hm-lite[data-ctx="selecao"][data-hm-tab="hoje"] #hmGo{display:block}
+html.is-mobile[data-ctx="selecao"][data-hm-view="clube"] #hmMail{display:flex!important}
+html[data-ctx="selecao"] #viewClube > .ctx-clube,html[data-ctx="selecao"] #viewPlantel > .ctx-clube,html[data-ctx="selecao"] #viewCalendario > .ctx-clube,
+html:not([data-ctx="selecao"]) #viewClube > .ctx-selecao,html:not([data-ctx="selecao"]) #viewPlantel > .ctx-selecao,html:not([data-ctx="selecao"]) #viewCalendario > .ctx-selecao{display:none!important}
+
+/* 0.4.44 — nome do jogador em destaque na ficha (Perfil): linha própria, grande; posição e idade em baixo, mais discretas */
+html.is-mobile #viewJogador .pm-retro-body > .pm-retro-subline:first-of-type{line-height:1.15!important;margin:0 0 4px!important;color:var(--text-muted,#9aa6b8);font-size:12.5px!important}
+html.is-mobile #viewJogador .pm-retro-body > .pm-retro-subline:first-of-type > b{display:block;font-size:20px!important;font-weight:800;line-height:1.15;color:#fff;letter-spacing:.2px;margin-bottom:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.is-mobile #viewJogador .pm-retro-body > .pm-retro-subline:first-of-type > b *{font-size:inherit!important;color:inherit}
+/* painel "Negociar com …": 'Pedido estimado do clube' numa só linha, para o botão não ficar cortado */
+html.is-mobile #pmExternalTransferBox .pm-postmatch-grid > div{white-space:nowrap}
+html.is-mobile #pmExternalTransferBox .pm-postmatch-grid > div,html.is-mobile #pmExternalTransferBox .pm-postmatch-grid > div b{font-size:11.5px!important}

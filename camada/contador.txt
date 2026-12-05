@@ -1,0 +1,6 @@
+# Contador de utilizadores (GoatCounter, gratuito, sem cookies, sem dados pessoais).
+# Escreve na linha abaixo APENAS o código do teu site GoatCounter (a parte antes de ".goatcounter.com").
+# Exemplo: se o endereço do painel for https://hoquei-manager.goatcounter.com  ->  hoquei-manager
+# Se a linha ficar vazia, o contador fica desligado e a página não contacta ninguém.
+
+hoqueimanager
